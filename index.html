@@ -1,0 +1,2962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket Tournament &amp; Live Scoring</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --panel2:#1c232c; --panel3:#222b36;
+  --border:#2a323d; --text:#e6edf3; --muted:#8b98a5;
+  --accent:#2ea043; --accent-d:#238636; --blue:#3b82f6; --danger:#da3633;
+  --warn:#d29922; --gold:#e3b341;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px; line-height:1.45; -webkit-text-size-adjust:100%;
+}
+a{color:var(--blue); text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0 0 .5em; line-height:1.25; font-weight:650}
+h1{font-size:1.5rem} h2{font-size:1.2rem} h3{font-size:1.02rem} h4{font-size:.92rem}
+hr{border:0;border-top:1px solid var(--border);margin:14px 0}
+small{color:var(--muted)}
+/* header */
+header{
+  position:sticky; top:0; z-index:50; background:rgba(13,17,23,.94);
+  backdrop-filter:blur(8px); border-bottom:1px solid var(--border);
+}
+.hwrap{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:750;font-size:1rem;letter-spacing:.2px;white-space:nowrap}
+.brand span{color:var(--accent)}
+nav.main{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;align-items:center}
+nav.main a, nav.main button.navlink{
+  color:var(--muted); padding:6px 10px; border-radius:8px; font-size:.87rem;
+  background:none;border:0;cursor:pointer;font-family:inherit
+}
+nav.main a:hover,nav.main button.navlink:hover{background:var(--panel2);color:var(--text);text-decoration:none}
+nav.main a.active{background:var(--panel3);color:var(--text)}
+.who{font-size:.8rem;color:var(--muted);padding-left:8px;border-left:1px solid var(--border)}
+/* layout */
+main{max-width:1080px;margin:0 auto;padding:18px 14px 80px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card.tight{padding:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.grid{display:grid;gap:12px}
+@media(min-width:720px){ .grid.c2{grid-template-columns:1fr 1fr} .grid.c3{grid-template-columns:repeat(3,1fr)} }
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--panel3); color:var(--text); border:1px solid var(--border);
+  padding:8px 14px; border-radius:8px; font-size:.87rem; font-family:inherit;
+  cursor:pointer; font-weight:550; transition:background .12s, border-color .12s;
+  text-decoration:none;
+}
+.btn:hover{background:#2b3644;text-decoration:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent-d);border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent)}
+.btn.danger{background:#4a1d1c;border-color:#7a2724;color:#ffb4b0}
+.btn.danger:hover{background:#6b2422}
+.btn.ghost{background:transparent}
+.btn.sm{padding:4px 9px;font-size:.78rem;border-radius:6px}
+.btn.block{width:100%}
+/* forms */
+label.f{display:block;margin-bottom:10px}
+label.f > span{display:block;font-size:.78rem;color:var(--muted);margin-bottom:4px;font-weight:600;letter-spacing:.2px}
+input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{
+  width:100%; background:#0f141a; border:1px solid var(--border); color:var(--text);
+  padding:8px 10px; border-radius:8px; font-family:inherit; font-size:.9rem;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid #1f6feb;outline-offset:-1px;border-color:#1f6feb}
+textarea{min-height:80px;resize:vertical}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:.88rem;cursor:pointer;user-select:none}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* badges */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.7rem;font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.b-live{background:#3d1512;color:#ff7b72;border:1px solid #7a2724}
+.b-up{background:#1a2433;color:#79b8ff;border:1px solid #26466e}
+.b-done{background:#12301c;color:#56d364;border:1px solid #1d5729}
+.b-draft{background:#2a2413;color:#e3b341;border:1px solid #4d4115}
+.b-nr{background:#2b2333;color:#bc8cff;border:1px solid #442e63}
+.b-arch{background:#22272e;color:var(--muted);border:1px solid var(--border)}
+.b-pub{background:#12251c;color:#7ee787;border:1px solid #1d4a2c}
+.b-priv{background:#2a1c2e;color:#d2a8ff;border:1px solid #46285c}
+.pill{display:inline-block;background:var(--panel3);border:1px solid var(--border);padding:1px 7px;border-radius:6px;font-size:.72rem;color:var(--muted)}
+/* tabs */
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--border);margin-bottom:16px;padding-bottom:0}
+.tabs a{padding:8px 13px;font-size:.85rem;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;border-radius:6px 6px 0 0}
+.tabs a:hover{background:var(--panel2);text-decoration:none;color:var(--text)}
+.tabs a.active{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+/* score display */
+.scorebox{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.scorebig{font-size:1.9rem;font-weight:750;font-variant-numeric:tabular-nums}
+.scoremeta{color:var(--muted);font-size:.85rem}
+/* scoring pad */
+.pad{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--border);padding:10px 0 14px;margin-top:16px}
+.padgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;max-width:620px;margin:0 auto}
+.padgrid .btn{padding:14px 0;font-size:1.05rem;font-weight:700}
+.padgrid2{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:620px;margin:8px auto 0}
+.padgrid2 .btn{padding:10px 0;font-size:.8rem}
+.padgrid2 .btn.armed{background:var(--warn);color:#111;border-color:var(--warn)}
+.padgrid3{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-width:620px;margin:8px auto 0}
+.livebar{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:.8rem;color:var(--muted);margin-bottom:8px}
+/* toast */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:#1f2937;border:1px solid var(--border);color:var(--text);padding:9px 16px;border-radius:8px;font-size:.85rem;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:tin .18s ease}
+.toast.err{background:#4a1d1c;border-color:#7a2724;color:#ffb4b0}
+.toast.ok{background:#12301c;border-color:#1d5729;color:#7ee787}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* modal */
+#modalRoot{display:none}
+#modalRoot.open{display:block}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:150;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:12px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal h3{margin-bottom:12px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+/* misc */
+.empty{text-align:center;color:var(--muted);padding:32px 12px;font-size:.9rem}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--border);font-size:.86rem}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--muted)}
+.mono{font-variant-numeric:tabular-nums}
+.sr{color:var(--muted);font-size:.8rem}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{padding:7px 0;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;justify-content:space-between}
+ul.plain li:last-child{border-bottom:0}
+.warnbox{background:#2a2413;border:1px solid #4d4115;color:#e3b341;padding:10px 12px;border-radius:8px;font-size:.83rem;margin-bottom:12px}
+.errbox{background:#4a1d1c;border:1px solid #7a2724;color:#ffb4b0;padding:10px 12px;border-radius:8px;font-size:.83rem;margin-bottom:12px}
+.over-row{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.ballpill{min-width:26px;height:26px;border-radius:50%;background:var(--panel3);display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;border:1px solid var(--border)}
+.ballpill.w{background:#4a1d1c;color:#ffb4b0;border-color:#7a2724}
+.ballpill.four{background:#12301c;color:#7ee787;border-color:#1d5729}
+.ballpill.six{background:#12251c;color:#56d364;border-color:#2ea043}
+.ballpill.ex{background:#2a2413;color:#e3b341;border-color:#4d4115}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel3);border:1px solid var(--border);border-radius:7px;padding:5px 9px;font-size:.8rem;display:inline-flex;gap:6px;align-items:center}
+.chip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1;padding:0 0 0 2px}
+.chip button:hover{color:var(--danger)}
+.orderlist li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:.87rem}
+.orderlist .pos{color:var(--muted);width:20px;font-size:.78rem}
+.orderlist .btns{margin-left:auto;display:flex;gap:4px}
+.orderlist .btns .btn{padding:2px 7px;font-size:.75rem}
+.stat-big{font-size:1.5rem;font-weight:750}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">🏏 Cricket<span>Scorer</span></div>
+    <nav class="main" id="nav"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<div id="toasts"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* =========================================================================
+   1. UTILITIES
+   ========================================================================= */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const uid = p => (p || 'id') + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const nowISO = () => new Date().toISOString();
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  if (isNaN(dt.getTime())) return esc(d);
+  return dt.toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+}
+function fmtDateTime(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  if (isNaN(dt.getTime())) return '—';
+  return dt.toLocaleString(undefined, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+function oversStr(balls) {
+  if (balls == null) return '0.0';
+  return Math.floor(balls / 6) + '.' + (balls % 6);
+}
+function toOversFloat(balls) { return balls / 6; }
+function r2(n) { return (Math.round(n * 100) / 100).toFixed(2); }
+
+/* Simple demo-grade hash (SRS 6.4 acknowledges demo-grade client auth) */
+function hashPassword(pw) {
+  const s = 'cricket$' + String(pw);
+  let h1 = 5381, h2 = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = ((h1 * 33) ^ c) >>> 0;
+    h2 ^= c; h2 = Math.imul(h2, 16777619) >>> 0;
+  }
+  return 'h' + h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+
+function toast(msg, kind) {
+  const box = $('#toasts');
+  const t = document.createElement('div');
+  t.className = 'toast' + (kind ? ' ' + kind : '');
+  t.textContent = msg;
+  box.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; }, 2200);
+  setTimeout(() => t.remove(), 2600);
+}
+
+/* Modal: resolves { action, data } where data = snapshot of named inputs */
+function openModal(title, bodyHtml, buttons) {
+  return new Promise(resolve => {
+    const root = $('#modalRoot');
+    root.innerHTML =
+      '<div class="overlay"><div class="modal"><h3>' + esc(title) + '</h3>' +
+      '<div class="modal-body" id="modalBody">' + bodyHtml + '</div>' +
+      '<div class="modal-actions">' +
+      buttons.map((b, i) =>
+        '<button class="btn ' + (b.cls || '') + '" data-mbtn="' + i + '">' + esc(b.label) + '</button>'
+      ).join('') +
+      '</div></div></div>';
+    root.classList.add('open');
+
+    const collect = () => {
+      const data = {};
+      $$('[name]', root).forEach(inp => {
+        data[inp.name] = inp.type === 'checkbox' ? inp.checked : inp.value;
+      });
+      return data;
+    };
+    const close = payload => {
+      root.classList.remove('open');
+      root.innerHTML = '';
+      resolve(payload);
+    };
+    $$('[data-mbtn]', root).forEach(btn => {
+      btn.onclick = () => {
+        const b = buttons[+btn.dataset.mbtn];
+        const data = collect();
+        close({ action: b.value, data: data });
+      };
+    });
+    const first = $('input,select,textarea', root);
+    if (first) setTimeout(() => first.focus(), 40);
+  });
+}
+
+/* =========================================================================
+   2. STORAGE LAYER
+   ========================================================================= */
+const DB_KEY = 'cricket_db_v5';
+const SESSION_KEY = 'cricket_session';
+let DB = null;
+
+function defaultSettings() {
+  return {
+    squadSize: 11,
+    oversPerInnings: 20,          // null = unlimited
+    playersPerTeam: null,         // null = inherit squadSize
+    ballType: 'white',
+    widePenalty: 1,
+    noBallPenalty: 1,
+    freeHit: true,
+    fourValue: 4,
+    sixValue: 6,
+    maxOversMode: 'auto',         // auto | custom | off
+    maxOversCustom: 4,
+    extrasByes: true,
+    extrasLegByes: true,
+    extrasOverthrows: true,
+    pointsWin: 2,
+    pointsTie: 1,
+    pointsNR: 1,
+    bonusPoint: false,
+    tiebreakerOrder: ['nrr', 'h2h', 'wins']
+  };
+}
+
+function seedDB() {
+  const adminId = uid('u');
+  return {
+    version: 5,
+    createdAt: nowISO(),
+    users: [{
+      id: adminId,
+      username: 'admin',
+      passwordHash: hashPassword('admin123'),
+      role: 'admin',
+      active: true,
+      createdAt: nowISO()
+    }],
+    globalSettings: defaultSettings(),
+    tournaments: [],
+    activityLog: []
+  };
+}
+
+function loadDB() {
+  let raw = null;
+  try { raw = localStorage.getItem(DB_KEY); } catch (e) { /* storage disabled */ }
+  if (!raw) { DB = seedDB(); saveDB(); return DB; }
+  try {
+    DB = JSON.parse(raw);
+  } catch (e) {
+    DB = seedDB(); saveDB(); return DB;
+  }
+  // migration / repair
+  const s = seedDB();
+  if (!Array.isArray(DB.users) || !DB.users.length) DB.users = s.users;
+  if (!DB.globalSettings) DB.globalSettings = s.globalSettings;
+  if (!Array.isArray(DB.tournaments)) DB.tournaments = [];
+  if (!Array.isArray(DB.activityLog)) DB.activityLog = [];
+  // backfill global settings keys
+  for (const k in s.globalSettings) {
+    if (DB.globalSettings[k] === undefined) DB.globalSettings[k] = s.globalSettings[k];
+  }
+  DB.tournaments.forEach(t => {
+    if (!Array.isArray(t.teams)) t.teams = [];
+    if (!Array.isArray(t.players)) t.players = [];
+    if (!Array.isArray(t.matches)) t.matches = [];
+    if (!Array.isArray(t.assignments)) t.assignments = [];
+    if (!t.settings) t.settings = {};
+    t.matches.forEach(m => {
+      if (!Array.isArray(m.events)) m.events = [];
+      if (!Array.isArray(m.redoStack)) m.redoStack = [];
+      if (!Array.isArray(m.scorers)) m.scorers = [];
+      if (!m.settings) m.settings = {};
+      if (!m.setup) m.setup = { playingXI: {}, battingOrder: {} };
+    });
+  });
+  return DB;
+}
+function saveDB() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
+  catch (e) { toast('Storage full or unavailable', 'err'); }
+}
+
+function logActivity(action, detail) {
+  const u = currentUser();
+  DB.activityLog.unshift({
+    id: uid('log'), at: nowISO(),
+    userId: u ? u.id : null,
+    username: u ? u.username : 'system',
+    action, detail: detail || ''
+  });
+  if (DB.activityLog.length > 600) DB.activityLog.length = 600;
+}
+
+/* =========================================================================
+   3. AUTH
+   ========================================================================= */
+function getSession() {
+  try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)); } catch (e) { return null; }
+}
+function setSession(u) {
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+    userId: u.id, username: u.username, role: u.role, at: Date.now()
+  }));
+}
+function clearSession() { sessionStorage.removeItem(SESSION_KEY); }
+
+function currentUser() {
+  const s = getSession();
+  if (!s) return null;
+  const u = DB.users.find(x => x.id === s.userId);
+  if (!u || !u.active) return null;
+  return u;
+}
+function isAdmin() { const u = currentUser(); return !!u && u.role === 'admin'; }
+
+/* =========================================================================
+   4. PERMISSIONS  (SRS Section 7)
+   ========================================================================= */
+const ROLE_RANK = { public: 0, viewer: 1, scorer: 2, 'co-organizer': 3, owner: 4, admin: 5 };
+
+function tournamentRole(t) {
+  const u = currentUser();
+  if (!u) return 'public';
+  if (u.role === 'admin') return 'admin';
+  if (t.ownerId === u.id) return 'owner';
+  const a = (t.assignments || []).find(x => x.userId === u.id);
+  if (a) return a.role;
+  return 'public';
+}
+function canViewTournament(t) {
+  if (t.visibility !== 'private') return true;
+  const r = tournamentRole(t);
+  return ROLE_RANK[r] >= ROLE_RANK.viewer;
+}
+function canEditTournament(t) { return ROLE_RANK[tournamentRole(t)] >= ROLE_RANK['co-organizer']; }
+function canDeleteTournament(t) {
+  const u = currentUser();
+  if (!u) return false;
+  return u.role === 'admin' || t.ownerId === u.id;
+}
+function canManageAssignments(t) { return ROLE_RANK[tournamentRole(t)] >= ROLE_RANK['co-organizer']; }
+function canScoreMatch(t, m) {
+  const u = currentUser();
+  if (!u) return false;
+  if (u.role === 'admin') return true;
+  if (t.ownerId === u.id) return true;
+  const tr = (t.assignments || []).find(a => a.userId === u.id);
+  if (tr && (tr.role === 'co-organizer' || tr.role === 'scorer')) return true;
+  if ((m.scorers || []).includes(u.id)) return true;
+  return false;
+}
+
+/* =========================================================================
+   5. SETTINGS RESOLUTION  (Global -> Tournament -> Match)
+   ========================================================================= */
+function resolveSettings(t, m) {
+  const out = Object.assign({}, DB.globalSettings);
+  const apply = obj => {
+    if (!obj) return;
+    for (const k in obj) {
+      if (obj[k] !== undefined) out[k] = obj[k];
+    }
+  };
+  apply(t && t.settings);
+  apply(m && m.settings);
+
+  // normalise
+  if (out.oversPerInnings === '' || out.oversPerInnings === undefined) out.oversPerInnings = null;
+  else out.oversPerInnings = Number(out.oversPerInnings);
+  if (isNaN(out.oversPerInnings)) out.oversPerInnings = null;
+
+  out.squadSize = Number(out.squadSize) || 11;
+  out.playersPerTeam = (out.playersPerTeam === null || out.playersPerTeam === '' || out.playersPerTeam === undefined)
+    ? null : Number(out.playersPerTeam);
+  if (!out.playersPerTeam) out.playersPerTeam = out.squadSize;
+  return out;
+}
+
+function maxOversPerBowler(S) {
+  if (S.maxOversMode === 'off') return Infinity;
+  if (S.maxOversMode === 'custom') return Number(S.maxOversCustom) || 4;
+  // auto
+  if (S.oversPerInnings === null) return Infinity;
+  return Math.max(1, Math.ceil(S.oversPerInnings / 5));
+}
+
+function settingsSource(t, m, key) {
+  if (m && m.settings && m.settings[key] !== undefined) return 'match';
+  if (t && t.settings && t.settings[key] !== undefined) return 'tournament';
+  return 'global';
+}
+
+/* =========================================================================
+   6. CRICKET SCORING ENGINE (pure)
+   =========================================================================
+   Ball event shape:
+   {
+     i: inningsIndex,
+     r: runsOffBat,
+     extra: null | 'wide' | 'noball' | 'bye' | 'legbye' | 'overthrow',
+     extraRuns: number,        // additional runs run / byes / leg-byes / overthrow runs
+     wkt: null | { type, outId, fielderId },
+     p: bowlerId,
+     t: timestamp
+   }
+   ========================================================================= */
+const DISMISSAL_TYPES = [
+  { v: 'bowled',   label: 'Bowled',      bowlerCredit: true },
+  { v: 'caught',   label: 'Caught',      bowlerCredit: true },
+  { v: 'lbw',      label: 'LBW',         bowlerCredit: true },
+  { v: 'runout',   label: 'Run Out',     bowlerCredit: false },
+  { v: 'stumped',  label: 'Stumped',     bowlerCredit: true },
+  { v: 'hitwicket',label: 'Hit Wicket',  bowlerCredit: true },
+  { v: 'retired',  label: 'Retired Hurt',bowlerCredit: false }
+];
+
+function emptyInnings(i, batId, bowlId, order, S) {
+  const ppt = S.playersPerTeam || S.squadSize || 11;
+  const oversLimit = S.oversPerInnings;
+  const st = {
+    i,
+    battingTeamId: batId,
+    bowlingTeamId: bowlId,
+    runs: 0,
+    wickets: 0,
+    legalBalls: 0,
+    maxBalls: oversLimit ? oversLimit * 6 : Infinity,
+    maxWickets: ppt - 1,
+    batters: {},
+    order: order.slice(),
+    nextBatterIdx: 2,
+    striker: order[0] || null,
+    nonStriker: order[1] || null,
+    bowlers: {},
+    fow: [],
+    extras: { wides: 0, noballs: 0, byes: 0, legbyes: 0, penalty: 0 },
+    ended: false,
+    endReason: '',
+    freeHitNext: false,
+    overRuns: 0,
+    timeline: [],
+    lastBowlerId: null
+  };
+  order.forEach((pid, k) => {
+    st.batters[pid] = {
+      id: pid, runs: 0, balls: 0, fours: 0, sixes: 0,
+      out: false, retired: false, dismissal: '', pos: k + 1
+    };
+  });
+  return st;
+}
+
+function applyBall(st, ev, S) {
+  if (st.ended) return;
+
+  const isWide = ev.extra === 'wide';
+  const isNoBall = ev.extra === 'noball';
+  const isBye = ev.extra === 'bye';
+  const isLegBye = ev.extra === 'legbye';
+  const isOverthrow = ev.extra === 'overthrow';
+
+  const batRuns = ev.r || 0;
+  const xr = ev.extraRuns || 0;
+
+  let total = 0, bowlerConceded = 0, batterRuns = 0, runsRun = 0, legalBall = true;
+
+  if (isWide) {
+    total = S.widePenalty + xr;
+    bowlerConceded = S.widePenalty + xr;
+    runsRun = xr;
+    legalBall = false;
+    st.extras.wides += S.widePenalty + xr;
+  } else if (isNoBall) {
+    total = S.noBallPenalty + batRuns + xr;
+    bowlerConceded = S.noBallPenalty + batRuns;
+    batterRuns = batRuns;
+    runsRun = batRuns + xr;
+    legalBall = false;
+    st.extras.noballs += S.noBallPenalty;
+    if (xr) st.extras.byes += xr;
+  } else {
+    total = batRuns + xr;
+    bowlerConceded = batRuns;
+    batterRuns = batRuns;
+    runsRun = batRuns + xr;
+    if (isBye) st.extras.byes += xr;
+    if (isLegBye) st.extras.legbyes += xr;
+    if (isOverthrow) { /* overthrow runs credited to batter */ batterRuns = batRuns + xr; bowlerConceded = batRuns + xr; }
+  }
+
+  // ---- team + batter + bowler accumulation ----
+  st.runs += total;
+
+  const strikerId = st.striker;
+  if (strikerId && st.batters[strikerId]) {
+    const b = st.batters[strikerId];
+    if (!isWide) b.balls += 1;
+    b.runs += batterRuns;
+    if (!isWide && !isNoBall && batRuns === S.fourValue && xr === 0) b.fours += 1;
+    if (!isWide && !isNoBall && batRuns === S.sixValue && xr === 0) b.sixes += 1;
+  }
+
+  const bowlerId = ev.p;
+  if (bowlerId) {
+    if (!st.bowlers[bowlerId]) {
+      st.bowlers[bowlerId] = { id: bowlerId, balls: 0, runs: 0, wickets: 0, maidens: 0 };
+    }
+    const bw = st.bowlers[bowlerId];
+    if (legalBall) bw.balls += 1;
+    bw.runs += bowlerConceded;
+    st.overRuns += bowlerConceded;
+  }
+
+  // ---- free hit bookkeeping ----
+  const wasFreeHit = st.freeHitNext;
+  if (S.freeHit) {
+    if (isNoBall) st.freeHitNext = true;
+    else if (isWide) st.freeHitNext = wasFreeHit;
+    else st.freeHitNext = false;
+  } else {
+    st.freeHitNext = false;
+  }
+
+  // ---- strike rotation from runs run ----
+  if (runsRun % 2 === 1) {
+    const tmp = st.striker;
+    st.striker = st.nonStriker;
+    st.nonStriker = tmp;
+  }
+
+  // ---- wicket ----
+  if (ev.wkt) {
+    const w = ev.wkt;
+    const outId = w.outId;
+    if (outId && st.batters[outId]) {
+      const ob = st.batters[outId];
+      if (w.type === 'retired') {
+        ob.retired = true;
+        ob.out = false;
+        ob.dismissal = 'retired hurt';
+      } else {
+        ob.out = true;
+        st.wickets += 1;
+        st.fow.push({
+          wicket: st.wickets,
+          runs: st.runs,
+          over: oversStr(st.legalBalls),
+          batterId: outId
+        });
+        const dtype = DISMISSAL_TYPES.find(x => x.v === w.type);
+        const bowlerName = playerName(bowlerId);
+        const fielderName = w.fielderId ? playerName(w.fielderId) : '';
+        let desc = '';
+        switch (w.type) {
+          case 'bowled':    desc = 'b ' + bowlerName; break;
+          case 'lbw':       desc = 'lbw b ' + bowlerName; break;
+          case 'caught':    desc = (fielderName ? 'c ' + fielderName + ' ' : 'c & b ') + 'b ' + bowlerName; break;
+          case 'stumped':   desc = (fielderName ? 'st ' + fielderName + ' ' : 'st ') + 'b ' + bowlerName; break;
+          case 'hitwicket': desc = 'hit wicket b ' + bowlerName; break;
+          case 'runout':    desc = 'run out' + (fielderName ? ' (' + fielderName + ')' : ''); break;
+          default:          desc = w.type;
+        }
+        ob.dismissal = desc;
+        if (dtype && dtype.bowlerCredit && bowlerId && st.bowlers[bowlerId]) {
+          st.bowlers[bowlerId].wickets += 1;
+        }
+      }
+      // bring in new batter at the vacated end
+      const newId = st.order[st.nextBatterIdx];
+      if (newId) st.nextBatterIdx += 1;
+      if (st.striker === outId) st.striker = newId || null;
+      else if (st.nonStriker === outId) st.nonStriker = newId || null;
+    }
+  }
+
+  // ---- legal ball / over completion ----
+  if (legalBall) {
+    st.legalBalls += 1;
+    if (st.legalBalls % 6 === 0) {
+      // over complete
+      if (bowlerId && st.bowlers[bowlerId] && st.overRuns === 0) st.bowlers[bowlerId].maidens += 1;
+      st.timeline.push({ over: st.legalBalls / 6, runs: st.overRuns, bowlerId });
+      st.overRuns = 0;
+      st.lastBowlerId = bowlerId;
+      const tmp = st.striker;
+      st.striker = st.nonStriker;
+      st.nonStriker = tmp;
+    }
+  }
+
+  // ---- innings end conditions ----
+  const target = st._target;
+  if (st.legalBalls >= st.maxBalls) { st.ended = true; st.endReason = 'overs'; }
+  else if (st.wickets >= st.maxWickets) { st.ended = true; st.endReason = 'allout'; }
+  else if (target != null && st.runs >= target) { st.ended = true; st.endReason = 'target'; }
+}
+
+function playerName(id) {
+  if (!id) return '';
+  for (const t of DB.tournaments) {
+    const p = t.players.find(x => x.id === id);
+    if (p) return p.name;
+  }
+  return 'Player';
+}
+function teamName(t, id) {
+  const tm = (t.teams || []).find(x => x.id === id);
+  return tm ? tm.name : 'TBD';
+}
+
+/**
+ * Replay the whole match from ball events.
+ * Returns { innings: [...], result, notSetup }
+ */
+function replayMatch(t, m) {
+  const S = resolveSettings(t, m);
+  const teamAId = m.teamAId;
+  const teamBId = m.teamBId;
+  const battingFirstId = m.battingFirstId;
+
+  if (!battingFirstId) {
+    return { innings: [], result: null, notSetup: true, settings: S };
+  }
+
+  const secondBatId = battingFirstId === teamAId ? teamBId : teamAId;
+  const setup = m.setup || {};
+  const order0 = (setup.battingOrder || {})[battingFirstId] || [];
+  const order1 = (setup.battingOrder || {})[secondBatId] || [];
+
+  const events = m.events || [];
+  let maxI = -1;
+  events.forEach(e => { if (e.i > maxI) maxI = e.i; });
+  const curI = m.currentInnings || 0;
+  const need = Math.max(maxI + 1, curI + 1, 1);
+
+  const innings = [];
+  for (let i = 0; i < need; i++) {
+    const batId = i === 0 ? battingFirstId : secondBatId;
+    const bowlId = i === 0 ? secondBatId : battingFirstId;
+    innings.push(emptyInnings(i, batId, bowlId, i === 0 ? order0 : order1, S));
+  }
+
+  // target for innings 2
+  if (innings.length > 1) {
+    innings[1]._target = innings[0].runs + 1;
+  }
+
+  for (const ev of events) {
+    const st = innings[ev.i];
+    if (!st) continue;
+    applyBall(st, ev, S);
+  }
+
+  // recompute target after replay (innings 1 total may have changed)
+  if (innings.length > 1) {
+    innings[1]._target = innings[0].runs + 1;
+  }
+
+  const result = computeResult(t, m, innings, S);
+  return { innings, result, notSetup: false, settings: S };
+}
+
+function computeResult(t, m, innings, S) {
+  if (m.noResult) return { type: 'nr', text: 'No Result' };
+  const i1 = innings[0], i2 = innings[1];
+  if (!i1 || !i2 || !i2.ended) return null;
+  if (i1.runs === i2.runs) return { type: 'tie', text: 'Match tied' };
+  if (i2.runs > i1.runs) {
+    const wicketsInHand = i2.maxWickets - i2.wickets;
+    return {
+      type: 'wickets',
+      winnerId: i2.battingTeamId,
+      margin: wicketsInHand,
+      text: teamName(t, i2.battingTeamId) + ' won by ' + wicketsInHand + ' wicket' + (wicketsInHand === 1 ? '' : 's')
+    };
+  }
+  const runMargin = i1.runs - i2.runs;
+  return {
+    type: 'runs',
+    winnerId: i1.battingTeamId,
+    margin: runMargin,
+    text: teamName(t, i1.battingTeamId) + ' won by ' + runMargin + ' run' + (runMargin === 1 ? '' : 's')
+  };
+}
+
+/* =========================================================================
+   7. POINTS TABLE / NRR / STATS / MAN OF THE MATCH
+   ========================================================================= */
+function computePointsTable(t) {
+  const S = resolveSettings(t, null);
+  const rows = {};
+  (t.teams || []).forEach(tm => {
+    rows[tm.id] = {
+      teamId: tm.id, name: tm.name,
+      P: 0, W: 0, L: 0, T: 0, NR: 0, Pts: 0,
+      runsFor: 0, ballsFaced: 0, runsAgainst: 0, ballsBowled: 0,
+      h2h: {}
+    };
+  });
+
+  (t.matches || []).forEach(m => {
+    if (m.status !== 'completed') return;
+    const state = replayMatch(t, m);
+    if (!state.innings.length) return;
+    const i1 = state.innings[0], i2 = state.innings[1];
+    if (!i1) return;
+
+    const a = rows[m.teamAId], b = rows[m.teamBId];
+    if (!a || !b) return;
+
+    if (m.noResult || state.result == null) {
+      a.P++; b.P++; a.NR++; b.NR++;
+      a.Pts += S.pointsNR; b.Pts += S.pointsNR;
+      return;
+    }
+
+    a.P++; b.P++;
+
+    // NRR accumulators
+    const quotaBalls = S.oversPerInnings ? S.oversPerInnings * 6 : null;
+    const i1Balls = (i1.ended && i1.endReason === 'allout' && quotaBalls) ? quotaBalls : i1.legalBalls;
+    const i2Balls = (i2 && i2.ended && i2.endReason === 'allout' && quotaBalls) ? quotaBalls : (i2 ? i2.legalBalls : 0);
+
+    rows[i1.battingTeamId].runsFor += i1.runs;
+    rows[i1.battingTeamId].ballsFaced += i1Balls;
+    rows[i1.bowlingTeamId].runsAgainst += i1.runs;
+    rows[i1.bowlingTeamId].ballsBowled += i1Balls;
+
+    if (i2) {
+      rows[i2.battingTeamId].runsFor += i2.runs;
+      rows[i2.battingTeamId].ballsFaced += i2Balls;
+      rows[i2.bowlingTeamId].runsAgainst += i2.runs;
+      rows[i2.bowlingTeamId].ballsBowled += i2Balls;
+    }
+
+    const res = state.result;
+    if (res.type === 'tie') {
+      a.T++; b.T++;
+      a.Pts += S.pointsTie; b.Pts += S.pointsTie;
+    } else if (res.winnerId) {
+      const winner = rows[res.winnerId];
+      const loser = rows[res.winnerId === m.teamAId ? m.teamBId : m.teamAId];
+      if (winner && loser) {
+        winner.W++; loser.L++;
+        winner.Pts += S.pointsWin;
+        if (S.bonusPoint) {
+          const wRate = winner.ballsFaced ? winner.runsFor / (winner.ballsFaced / 6) : 0;
+          const lRate = loser.ballsFaced ? loser.runsFor / (loser.ballsFaced / 6) : 0;
+          if (lRate > 0 && wRate >= 1.25 * lRate) winner.Pts += 1;
+        }
+        winner.h2h[loser.teamId] = (winner.h2h[loser.teamId] || 0) + S.pointsWin;
+        loser.h2h[winner.teamId] = (loser.h2h[winner.teamId] || 0);
+      }
+    }
+  });
+
+  const list = Object.values(rows).map(r => {
+    const rf = r.ballsFaced ? r.runsFor / (r.ballsFaced / 6) : 0;
+    const ra = r.ballsBowled ? r.runsAgainst / (r.ballsBowled / 6) : 0;
+    r.NRR = rf - ra;
+    return r;
+  });
+
+  const order = S.tiebreakerOrder || ['nrr', 'h2h', 'wins'];
+  list.sort((x, y) => {
+    if (y.Pts !== x.Pts) return y.Pts - x.Pts;
+    for (const key of order) {
+      if (key === 'nrr') {
+        if (Math.abs(y.NRR - x.NRR) > 1e-9) return y.NRR - x.NRR;
+      } else if (key === 'wins') {
+        if (y.W !== x.W) return y.W - x.W;
+      } else if (key === 'h2h') {
+        // points earned in matches between the two tied teams
+        const xv = (x.h2h && x.h2h[y.teamId]) || 0;
+        const yv = (y.h2h && y.h2h[x.teamId]) || 0;
+        if (yv !== xv) return yv - xv;
+      }
+    }
+    return x.name.localeCompare(y.name);
+  });
+  return list;
+}
+
+function computeStats(t) {
+  const batting = {};   // playerId -> {runs, balls, fours, sixes, innings, hs, hsNotOut, outs}
+  const bowling = {};   // playerId -> {wickets, runs, balls, maidens, best}
+  let completed = 0;
+
+  (t.matches || []).forEach(m => {
+    if (m.status !== 'completed') return;
+    completed++;
+    const state = replayMatch(t, m);
+    state.innings.forEach(st => {
+      // batting
+      Object.values(st.batters).forEach(b => {
+        if (b.balls === 0 && b.runs === 0 && !b.out) return;
+        if (b.pos > 0 && b.balls === 0 && b.runs === 0 && !b.out && !b.retired) {
+          // did not bat / did not face — still counts as innings only if dismissed
+          if (!b.dismissal) return;
+        }
+        if (!batting[b.id]) batting[b.id] = { id: b.id, runs: 0, balls: 0, fours: 0, sixes: 0, innings: 0, hs: 0, hsNo: false, outs: 0 };
+        const agg = batting[b.id];
+        agg.runs += b.runs; agg.balls += b.balls;
+        agg.fours += b.fours; agg.sixes += b.sixes;
+        agg.innings += 1;
+        if (b.runs > agg.hs || (b.runs === agg.hs && !b.out)) { agg.hs = b.runs; agg.hsNo = !b.out; }
+        if (b.out) agg.outs += 1;
+      });
+      // bowling
+      Object.values(st.bowlers).forEach(bw => {
+        if (!bowling[bw.id]) bowling[bw.id] = { id: bw.id, wickets: 0, runs: 0, balls: 0, maidens: 0, bestW: 0, bestR: 9999 };
+        const agg = bowling[bw.id];
+        agg.wickets += bw.wickets; agg.runs += bw.runs;
+        agg.balls += bw.balls; agg.maidens += bw.maidens;
+        if (bw.wickets > agg.bestW || (bw.wickets === agg.bestW && bw.runs < agg.bestR)) {
+          agg.bestW = bw.wickets; agg.bestR = bw.runs;
+        }
+      });
+    });
+  });
+
+  const batList = Object.values(batting).map(x => {
+    x.avg = x.outs ? x.runs / x.outs : x.runs;
+    x.sr = x.balls ? (x.runs / x.balls) * 100 : 0;
+    return x;
+  }).sort((a, b) => b.runs - a.runs || b.hs - a.hs);
+
+  const bowlList = Object.values(bowling).map(x => {
+    x.econ = x.balls ? x.runs / (x.balls / 6) : 0;
+    x.avg = x.wickets ? x.runs / x.wickets : 0;
+    return x;
+  }).sort((a, b) => b.wickets - a.wickets || a.runs - b.runs);
+
+  return { batting: batList, bowling: bowlList, completed };
+}
+
+function computeManOfTheMatch(t, m, state) {
+  if (!state || !state.innings.length) return null;
+  const perf = {};
+  const touch = id => {
+    if (!perf[id]) perf[id] = { id, runs: 0, balls: 0, wickets: 0, runsConceded: 0, catches: 0, stumpings: 0 };
+    return perf[id];
+  };
+  state.innings.forEach(st => {
+    Object.values(st.batters).forEach(b => {
+      const p = touch(b.id);
+      p.runs += b.runs; p.balls += b.balls;
+    });
+    Object.values(st.bowlers).forEach(bw => {
+      const p = touch(bw.id);
+      p.wickets += bw.wickets; p.runsConceded += bw.runs;
+    });
+  });
+  // fielding credit
+  (m.events || []).forEach(ev => {
+    if (ev.wkt && ev.wkt.fielderId) {
+      const p = touch(ev.wkt.fielderId);
+      if (ev.wkt.type === 'caught') p.catches += 1;
+      if (ev.wkt.type === 'stumped' || ev.wkt.type === 'runout') p.stumpings += 1;
+    }
+  });
+  let best = null, bestScore = -1e9;
+  Object.values(perf).forEach(p => {
+    const score = p.runs + p.wickets * 22 + p.catches * 8 + p.stumpings * 6;
+    if (score > bestScore) { bestScore = score; best = p; }
+  });
+  if (!best) return null;
+  best.score = bestScore;
+  return best;
+}
+
+/* =========================================================================
+   8. PDF GENERATOR (hand-written PDF 1.4, no libraries)
+   ========================================================================= */
+function sanitizePDFText(s) {
+  s = String(s == null ? '' : s);
+  s = s.replace(/\u09F3/g, 'Tk')      // taka sign
+       .replace(/[\u2018\u2019]/g, "'")
+       .replace(/[\u201C\u201D]/g, '"')
+       .replace(/[\u2013\u2014]/g, '-')
+       .replace(/\u2026/g, '...')
+       .replace(/\u00A0/g, ' ');
+  let out = '';
+  for (const ch of s) {
+    const c = ch.codePointAt(0);
+    if (c < 128) out += ch;
+    else if (c >= 160 && c <= 255) out += ch;
+    // everything else dropped (WinAnsi-safe)
+  }
+  return out;
+}
+function escapePDF(s) {
+  return sanitizePDFText(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+}
+
+function PDFDoc() { this.pages = []; this.cur = null; }
+PDFDoc.prototype.page = function () { this.cur = []; this.pages.push(this.cur); };
+PDFDoc.prototype.text = function (x, y, str, size, bold) {
+  if (!this.cur) this.page();
+  this.cur.push({ x, y, str: String(str), size: size || 9, bold: !!bold });
+};
+
+function buildPDFString(doc) {
+  const objs = [];
+  const add = s => { objs.push(s); return objs.length; };
+
+  const catalogNum = add(null);
+  const pagesNum = add(null);
+  const pageNums = [], contentNums = [];
+  for (let i = 0; i < doc.pages.length; i++) {
+    pageNums.push(add(null));
+    contentNums.push(add(null));
+  }
+  const f1 = add('<</Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding>>');
+  const f2 = add('<</Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding>>');
+
+  objs[catalogNum - 1] = '<</Type /Catalog /Pages ' + pagesNum + ' 0 R>>';
+  objs[pagesNum - 1] = '<</Type /Pages /Kids [' +
+    pageNums.map(n => n + ' 0 R').join(' ') + '] /Count ' + pageNums.length + '>>';
+
+  for (let i = 0; i < doc.pages.length; i++) {
+    const lines = doc.pages[i];
+    let stream = '';
+    for (const l of lines) {
+      stream += 'BT /' + (l.bold ? 'F2' : 'F1') + ' ' + l.size + ' Tf ' +
+        l.x.toFixed(2) + ' ' + l.y.toFixed(2) + ' Td (' + escapePDF(l.str) + ') Tj ET\n';
+    }
+    objs[contentNums[i] - 1] = '<</Length ' + stream.length + '>>\nstream\n' + stream + 'endstream';
+    objs[pageNums[i] - 1] =
+      '<</Type /Page /Parent ' + pagesNum + ' 0 R /MediaBox [0 0 595.28 841.89] ' +
+      '/Resources <</Font <</F1 ' + f1 + ' 0 R /F2 ' + f2 + ' 0 R>>>> ' +
+      '/Contents ' + contentNums[i] + ' 0 R>>';
+  }
+
+  let out = '%PDF-1.4\n';
+  const offsets = [];
+  for (let i = 0; i < objs.length; i++) {
+    offsets.push(out.length);
+    out += (i + 1) + ' 0 obj\n' + objs[i] + '\nendobj\n';
+  }
+  const xrefStart = out.length;
+  out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+  for (const off of offsets) out += String(off).padStart(10, '0') + ' 00000 n \n';
+  out += 'trailer\n<</Size ' + (objs.length + 1) + ' /Root ' + catalogNum + ' 0 R>>\n' +
+         'startxref\n' + xrefStart + '\n%%EOF';
+  return out;
+}
+
+function generateScorecardPDF(t, m, state) {
+  const S = state.settings || resolveSettings(t, m);
+  const doc = new PDFDoc();
+  const M = 42;
+  let y = 800;
+
+  function ensure(h) {
+    if (y < M + (h || 16)) { doc.page(); y = 800; }
+  }
+  function line(str, size, bold, x) {
+    ensure((size || 9) + 6);
+    doc.text(x == null ? M : x, y, str, size || 9, bold);
+    y -= (size || 9) + 4.5;
+  }
+  function gap(h) { y -= (h == null ? 8 : h); }
+
+  doc.page();
+
+  /* ---------- header ---------- */
+  line(t.name, 16, true);
+  line('Cricket Tournament & Live Scoring — Scorecard', 8, false);
+  gap(4);
+  const teamA = teamName(t, m.teamAId);
+  const teamB = teamName(t, m.teamBId);
+  line(teamA + '  vs  ' + teamB, 13, true);
+  line('Venue: ' + (m.venue || '—') + '   |   Date: ' + fmtDate(m.date) +
+       '   |   Ball: ' + (S.ballType || 'white') +
+       '   |   Overs: ' + (S.oversPerInnings == null ? 'Unlimited' : S.oversPerInnings), 8.5, false);
+  line('Status: ' + (m.status === 'completed' ? 'Completed' : m.status === 'live' ? 'LIVE' : 'Upcoming'), 8.5, false);
+  if (state.result) line('Result: ' + state.result.text, 10, true);
+  else if (m.status === 'live') line('Result: Match in progress', 9, false);
+  if (m.noResult) line('Result: No Result', 10, true);
+
+  const mom = computeManOfTheMatch(t, m, state);
+  if (mom && m.status === 'completed') line('Man of the Match: ' + playerName(mom.id), 9, true);
+
+  gap(6);
+
+  /* ---------- innings tables ---------- */
+  const colBat = [M, M + 150, M + 300, M + 340, M + 378, M + 412, M + 450];
+  const colBowl = [M, M + 160, M + 215, M + 250, M + 285, M + 315, M + 355];
+
+  state.innings.forEach(st => {
+    if (!st) return;
+    ensure(70);
+    gap(6);
+    line(teamName(t, st.battingTeamId) + ' — ' + st.runs + '/' + st.wickets +
+         '  (' + oversStr(st.legalBalls) + ' ov)', 11, true);
+
+    // batting header
+    ensure(24);
+    y -= 2;
+    doc.text(colBat[0], y, 'Batter', 8, true);
+    doc.text(colBat[1], y, 'Dismissal', 8, true);
+    doc.text(colBat[2], y, 'R', 8, true);
+    doc.text(colBat[3], y, 'B', 8, true);
+    doc.text(colBat[4], y, '4s', 8, true);
+    doc.text(colBat[5], y, '6s', 8, true);
+    doc.text(colBat[6], y, 'SR', 8, true);
+    y -= 12;
+
+    Object.values(st.batters)
+      .sort((a, b) => a.pos - b.pos)
+      .forEach(b => {
+        if (b.balls === 0 && b.runs === 0 && !b.out && !b.dismissal && b.pos > 2) return;
+        ensure(13);
+        const sr = b.balls ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0';
+        doc.text(colBat[0], y, playerName(b.id), 8.5, false);
+        doc.text(colBat[1], y, b.dismissal || 'not out', 8, false);
+        doc.text(colBat[2], y, String(b.runs), 8.5, false);
+        doc.text(colBat[3], y, String(b.balls), 8.5, false);
+        doc.text(colBat[4], y, String(b.fours), 8.5, false);
+        doc.text(colBat[5], y, String(b.sixes), 8.5, false);
+        doc.text(colBat[6], y, sr, 8.5, false);
+        y -= 12;
+      });
+
+    ensure(16);
+    const extrasTotal = st.extras.wides + st.extras.noballs + st.extras.byes + st.extras.legbyes + st.extras.penalty;
+    doc.text(colBat[0], y, 'Extras', 8.5, true);
+    doc.text(colBat[1], y, '(w ' + st.extras.wides + ', nb ' + st.extras.noballs +
+      ', b ' + st.extras.byes + ', lb ' + st.extras.legbyes + ')', 8, false);
+    doc.text(colBat[2], y, String(extrasTotal), 8.5, true);
+    y -= 12;
+    doc.text(colBat[0], y, 'Total', 9, true);
+    doc.text(colBat[1], y, st.wickets + ' wickets, ' + oversStr(st.legalBalls) + ' overs', 8, false);
+    doc.text(colBat[2], y, String(st.runs), 9, true);
+    y -= 14;
+
+    // FoW
+    if (st.fow.length) {
+      ensure(24);
+      doc.text(colBat[0], y, 'Fall of wickets:', 8, true);
+      let fx = colBat[0] + 78;
+      let row = '';
+      st.fow.forEach(f => { row += f.wicket + '-' + f.runs + ' (' + playerName(f.batterId) + ', ' + f.over + ')  '; });
+      // simple wrap
+      const maxChars = 96;
+      let chunk = '';
+      const words = row.split('  ');
+      words.forEach(w => {
+        if ((chunk + w).length > maxChars) {
+          doc.text(fx, y, chunk, 7.5, false); y -= 10; ensure(12); fx = colBat[0];
+          chunk = '';
+        }
+        chunk += w + '  ';
+      });
+      if (chunk.trim()) { doc.text(fx, y, chunk, 7.5, false); y -= 10; }
+      y -= 4;
+    }
+
+    // bowling
+    ensure(24);
+    gap(2);
+    doc.text(colBowl[0], y, 'Bowler', 8, true);
+    doc.text(colBowl[1], y, 'O', 8, true);
+    doc.text(colBowl[2], y, 'M', 8, true);
+    doc.text(colBowl[3], y, 'R', 8, true);
+    doc.text(colBowl[4], y, 'W', 8, true);
+    doc.text(colBowl[5], y, 'Econ', 8, true);
+    y -= 12;
+
+    Object.values(st.bowlers).forEach(bw => {
+      ensure(13);
+      const econ = bw.balls ? (bw.runs / (bw.balls / 6)).toFixed(2) : '0.00';
+      doc.text(colBowl[0], y, playerName(bw.id), 8.5, false);
+      doc.text(colBowl[1], y, oversStr(bw.balls), 8.5, false);
+      doc.text(colBowl[2], y, String(bw.maidens), 8.5, false);
+      doc.text(colBowl[3], y, String(bw.runs), 8.5, false);
+      doc.text(colBowl[4], y, String(bw.wickets), 8.5, false);
+      doc.text(colBowl[5], y, econ, 8.5, false);
+      y -= 12;
+    });
+    gap(4);
+  });
+
+  /* ---------- playing XIs ---------- */
+  ensure(60);
+  gap(6);
+  line('Playing XIs', 11, true);
+  [m.teamAId, m.teamBId].forEach(tid => {
+    const xi = ((m.setup || {}).playingXI || {})[tid] || [];
+    ensure(16);
+    doc.text(M, y, teamName(t, tid) + ':', 9, true);
+    doc.text(M + 110, y, xi.map(id => playerName(id)).join(', ') || '—', 8, false);
+    y -= 14;
+  });
+
+  /* ---------- footers ---------- */
+  const total = doc.pages.length;
+  for (let i = 0; i < doc.pages.length; i++) {
+    doc.pages[i].push({
+      x: M, y: 28,
+      str: 'Generated ' + new Date().toLocaleString() + '  ·  Page ' + (i + 1) + ' of ' + total,
+      size: 7.5, bold: false
+    });
+  }
+
+  return buildPDFString(doc);
+}
+
+function downloadScorecardPDF(t, m) {
+  const state = replayMatch(t, m);
+  const pdf = generateScorecardPDF(t, m, state);
+  const blob = new Blob([pdf], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const name = 'scorecard-' + teamName(t, m.teamAId) + '-vs-' + teamName(t, m.teamBId) +
+    '-' + (m.date || new Date().toISOString().slice(0, 10)) + '.pdf';
+  const safe = name.replace(/[^a-zA-Z0-9._-]/g, '-').replace(/-+/g, '-');
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = safe;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast('Scorecard PDF downloaded', 'ok');
+}
+
+/* =========================================================================
+   9. HELPERS FOR DATA ACCESS
+   ========================================================================= */
+function getTournament(id) { return DB.tournaments.find(t => t.id === id) || null; }
+function findMatch(id) {
+  for (const t of DB.tournaments) {
+    const m = (t.matches || []).find(x => x.id === id);
+    if (m) return { t, m };
+  }
+  return null;
+}
+function playersOfTeam(t, teamId) {
+  return (t.players || []).filter(p => p.teamId === teamId);
+}
+function touchMatch(m) {
+  const u = currentUser();
+  m.updatedBy = u ? u.username : 'anon';
+  m.updatedAt = nowISO();
+}
+
+/* =========================================================================
+   10. APP SHELL / ROUTER
+   ========================================================================= */
+let scrollMemory = 0;
+
+function renderNav() {
+  const u = currentUser();
+  const hash = location.hash || '#/tournaments';
+  const parts = hash.slice(1).split('/').filter(Boolean);
+  const root = parts[0] || 'tournaments';
+  const nav = $('#nav');
+  let html = '';
+  html += '<a href="#/tournaments" class="' + (root === 'tournaments' || root === 't' || root === 'm' || root === 'score' ? 'active' : '') + '">Tournaments</a>';
+  if (u) {
+    html += '<a href="#/me" class="' + (root === 'me' ? 'active' : '') + '">My Account</a>';
+    if (u.role === 'admin') {
+      html += '<a href="#/admin/users" class="' + (root === 'admin' ? 'active' : '') + '">Admin</a>';
+    }
+    html += '<span class="who">' + esc(u.username) + (u.role === 'admin' ? ' · admin' : '') + '</span>';
+    html += '<button class="navlink" data-act="logout">Log out</button>';
+  } else {
+    html += '<a href="#/login" class="' + (root === 'login' ? 'active' : '') + '">Log in</a>';
+  }
+  nav.innerHTML = html;
+}
+
+function render() {
+  renderNav();
+  const app = $('#app');
+  const hash = location.hash || '#/tournaments';
+  const parts = hash.slice(1).split('/').filter(Boolean);
+  const root = parts[0] || 'tournaments';
+
+  const savedY = window.scrollY;
+  window.__scrollTarget = savedY;
+
+  try {
+    if (root === 'login') viewLogin(app);
+    else if (root === 'tournaments') viewTournaments(app);
+    else if (root === 't') viewTournament(app, parts[1], parts[2] || 'overview');
+    else if (root === 'm') viewMatch(app, parts[1]);
+    else if (root === 'score') viewScoring(app, parts[1]);
+    else if (root === 'admin') viewAdmin(app, parts[2] || 'users');
+    else if (root === 'me') viewMe(app);
+    else app.innerHTML = '<div class="empty">Page not found. <a href="#/tournaments">Go home</a></div>';
+  } catch (err) {
+    console.error(err);
+    app.innerHTML = '<div class="errbox">Something went wrong: ' + esc(err.message) + '</div>';
+  }
+
+  // restore scroll after render
+  if (window.__scrollTarget > 0) {
+    requestAnimationFrame(() => window.scrollTo(0, window.__scrollTarget));
+  }
+}
+
+/* =========================================================================
+   11. VIEWS
+   ========================================================================= */
+
+/* ---------- LOGIN ---------- */
+function viewLogin(app) {
+  if (currentUser()) { location.hash = '#/tournaments'; return; }
+  app.innerHTML =
+    '<div class="card" style="max-width:420px;margin:40px auto">' +
+    '<h2>Log in</h2>' +
+    '<p class="sr">Accounts are created by an administrator. There is no public sign-up.</p>' +
+    '<form data-form="login">' +
+    '<label class="f"><span>Username</span><input type="text" name="username" autocomplete="username" required></label>' +
+    '<label class="f"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>' +
+    '<button class="btn primary block" type="submit">Log in</button>' +
+    '</form>' +
+    '<p class="sr" style="margin-top:14px">Default admin: <b>admin</b> / <b>admin123</b></p>' +
+    '</div>';
+}
+
+/* ---------- TOURNAMENTS LIST ---------- */
+function viewTournaments(app) {
+  const u = currentUser();
+  const visible = DB.tournaments.filter(canViewTournament);
+
+  let html = '<div class="row between" style="margin-bottom:14px">' +
+    '<h1 style="margin:0">Tournaments</h1>' +
+    (u ? '<button class="btn primary" data-act="new-tournament">+ New Tournament</button>' : '') +
+    '</div>';
+
+  if (!visible.length) {
+    html += '<div class="card"><div class="empty">No tournaments yet.' +
+      (u ? '<br><br><button class="btn primary" data-act="new-tournament">Create the first tournament</button>'
+         : '<br><br><a href="#/login">Log in</a> to create one.') +
+      '</div></div>';
+  } else {
+    html += '<div class="grid c2">';
+    visible.forEach(t => {
+      const live = (t.matches || []).filter(m => m.status === 'live').length;
+      const total = (t.matches || []).length;
+      html += '<div class="card tight" style="margin-bottom:0">' +
+        '<div class="row between" style="align-items:flex-start">' +
+        '<div class="grow"><a href="#/t/' + t.id + '"><b style="font-size:1.02rem">' + esc(t.name) + '</b></a>' +
+        '<div class="sr" style="margin-top:3px">' + (t.format || 'Custom') + ' · ' +
+        (t.overs == null ? 'Unlimited' : t.overs + ' overs') + ' · ' + (t.teams || []).length + ' teams</div></div>' +
+        '<div style="text-align:right">' + statusBadge(t.status) +
+        ' <span class="badge ' + (t.visibility === 'private' ? 'b-priv' : 'b-pub') + '">' + t.visibility + '</span></div>' +
+        '</div>' +
+        '<div class="sr" style="margin-top:8px">' + total + ' matches · ' +
+        (live ? '<span style="color:#ff7b72;font-weight:700">' + live + ' live</span>' : 'none live') +
+        ' · ' + fmtDate(t.startDate) + '</div>' +
+        '</div>';
+    });
+    html += '</div>';
+  }
+  app.innerHTML = html;
+}
+
+function statusBadge(s) {
+  const map = { draft: 'b-draft', ongoing: 'b-live', completed: 'b-done', archived: 'b-arch' };
+  return '<span class="badge ' + (map[s] || 'b-draft') + '">' + esc(s || 'draft') + '</span>';
+}
+
+/* ---------- TOURNAMENT DETAIL ---------- */
+function viewTournament(app, id, tab) {
+  const t = getTournament(id);
+  if (!t) { app.innerHTML = '<div class="empty">Tournament not found.</div>'; return; }
+  if (!canViewTournament(t)) {
+    app.innerHTML = '<div class="empty">This tournament is private.</div>';
+    return;
+  }
+  const role = tournamentRole(t);
+  const editable = canEditTournament(t);
+
+  const tabs = [
+    ['overview', 'Overview'], ['fixtures', 'Fixtures'], ['points', 'Points Table'],
+    ['stats', 'Stats'], ['teams', 'Teams & Players'], ['settings', 'Settings'], ['assignments', 'Assignments']
+  ];
+
+  let html = '<div class="row between" style="align-items:flex-start;margin-bottom:6px">' +
+    '<div><h1 style="margin:0">' + esc(t.name) + '</h1>' +
+    '<div class="sr" style="margin-top:4px">' + (t.format || 'Custom') + ' · ' +
+    (t.overs == null ? 'Unlimited overs' : t.overs + ' overs') + ' · ' + (t.ballType || 'white') + ' ball' +
+    ' · ' + esc(role) + '</div></div>' +
+    '<div class="row">' + statusBadge(t.status) +
+    '<span class="badge ' + (t.visibility === 'private' ? 'b-priv' : 'b-pub') + '">' + t.visibility + '</span>' +
+    '</div></div>';
+
+  html += '<div class="tabs">' + tabs.map(x =>
+    '<a href="#/t/' + t.id + '/' + x[0] + '" class="' + (tab === x[0] ? 'active' : '') + '">' + x[1] + '</a>'
+  ).join('') + '</div>';
+
+  let body = '';
+  if (tab === 'overview') body = tabOverview(t, editable);
+  else if (tab === 'fixtures') body = tabFixtures(t, editable);
+  else if (tab === 'points') body = tabPoints(t);
+  else if (tab === 'stats') body = tabStats(t);
+  else if (tab === 'teams') body = tabTeams(t, editable);
+  else if (tab === 'settings') body = tabSettings(t, editable);
+  else if (tab === 'assignments') body = tabAssignments(t);
+  else body = tabOverview(t, editable);
+
+  app.innerHTML = html + body;
+}
+
+function tabOverview(t, editable) {
+  const matches = t.matches || [];
+  const live = matches.filter(m => m.status === 'live');
+  const upcoming = matches.filter(m => m.status === 'upcoming');
+  const done = matches.filter(m => m.status === 'completed');
+
+  let h = '<div class="grid c3">';
+  h += '<div class="card tight"><div class="sr">Teams</div><div class="stat-big">' + (t.teams || []).length + '</div></div>';
+  h += '<div class="card tight"><div class="sr">Players</div><div class="stat-big">' + (t.players || []).length + '</div></div>';
+  h += '<div class="card tight"><div class="sr">Matches</div><div class="stat-big">' + matches.length + '</div></div>';
+  h += '</div>';
+
+  if (editable) {
+    h += '<div class="card"><div class="row">' +
+      '<button class="btn" data-act="t-status" data-id="' + t.id + '">Change status</button>' +
+      '<button class="btn" data-act="add-fixture" data-id="' + t.id + '">+ Add fixture</button>' +
+      '<button class="btn" data-act="gen-roundrobin" data-id="' + t.id + '">Generate round-robin</button>' +
+      '<button class="btn" data-act="gen-knockout" data-id="' + t.id + '">Generate knockout</button>' +
+      (canDeleteTournament(t) ? '<button class="btn danger" data-act="delete-tournament" data-id="' + t.id + '">Delete tournament</button>' : '') +
+      '</div></div>';
+  }
+
+  if (live.length) {
+    h += '<div class="card"><h3>Live now</h3>';
+    live.forEach(m => { h += matchRow(t, m); });
+    h += '</div>';
+  }
+  if (upcoming.length) {
+    h += '<div class="card"><h3>Upcoming</h3>';
+    upcoming.slice(0, 10).forEach(m => { h += matchRow(t, m); });
+    h += '</div>';
+  }
+  if (done.length) {
+    h += '<div class="card"><h3>Recent results</h3>';
+    done.slice(-8).reverse().forEach(m => { h += matchRow(t, m); });
+    h += '</div>';
+  }
+  if (!matches.length) {
+    h += '<div class="card"><div class="empty">No fixtures yet.' +
+      (editable ? ' Use “Generate round-robin” or “+ Add fixture”.' : '') + '</div></div>';
+  }
+  return h;
+}
+
+function matchRow(t, m) {
+  const state = m.status !== 'upcoming' ? replayMatch(t, m) : null;
+  let scoreLine = '';
+  if (state && state.innings.length) {
+    scoreLine = state.innings.map(st =>
+      teamName(t, st.battingTeamId) + ' ' + st.runs + '/' + st.wickets + ' (' + oversStr(st.legalBalls) + ')'
+    ).join(' — ');
+  }
+  const badge = m.status === 'live' ? '<span class="badge b-live">LIVE</span>'
+    : m.status === 'completed' ? '<span class="badge b-done">Done</span>'
+    : '<span class="badge b-up">Upcoming</span>';
+  const res = state && state.result ? '<div class="sr" style="margin-top:3px;color:#7ee787">' + esc(state.result.text) + '</div>' : '';
+  return '<a href="#/m/' + m.id + '" style="display:block;color:inherit;text-decoration:none;border-bottom:1px solid var(--border);padding:9px 0">' +
+    '<div class="row between"><div class="grow"><b style="font-size:.9rem">' +
+    esc(teamName(t, m.teamAId)) + ' vs ' + esc(teamName(t, m.teamBId)) + '</b>' +
+    '<div class="sr">' + fmtDate(m.date) + (m.venue ? ' · ' + esc(m.venue) : '') + '</div>' +
+    (scoreLine ? '<div class="sr mono" style="margin-top:2px;color:var(--text)">' + esc(scoreLine) + '</div>' : '') +
+    res + '</div><div>' + badge + '</div></div></a>';
+}
+
+function tabFixtures(t, editable) {
+  const matches = (t.matches || []).slice().sort((a, b) =>
+    (a.date || '').localeCompare(b.date || '') || (a.createdAt || '').localeCompare(b.createdAt || ''));
+  let h = '<div class="card">';
+  if (!matches.length) {
+    h += '<div class="empty">No fixtures yet.</div>';
+  } else {
+    h += '<div class="tablewrap"><table><thead><tr>' +
+      '<th>Match</th><th>Date</th><th>Venue</th><th>Status</th><th>Result</th><th></th>' +
+      '</tr></thead><tbody>';
+    matches.forEach(m => {
+      const state = m.status !== 'upcoming' ? replayMatch(t, m) : null;
+      h += '<tr>' +
+        '<td><a href="#/m/' + m.id + '">' + esc(teamName(t, m.teamAId)) + ' vs ' + esc(teamName(t, m.teamBId)) + '</a></td>' +
+        '<td>' + fmtDate(m.date) + '</td>' +
+        '<td>' + esc(m.venue || '—') + '</td>' +
+        '<td>' + statusBadge(m.status === 'live' ? 'ongoing' : m.status === 'completed' ? 'completed' : 'draft') + '</td>' +
+        '<td class="sr">' + (state && state.result ? esc(state.result.text) : '—') + '</td>' +
+        '<td>' + (editable ? '<button class="btn sm" data-act="edit-match" data-id="' + m.id + '">Edit</button> ' +
+          '<button class="btn sm danger" data-act="delete-match" data-id="' + m.id + '">Del</button>' : '') + '</td>' +
+        '</tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+  if (editable) h += '<div style="margin-top:12px"><button class="btn" data-act="add-fixture" data-id="' + t.id + '">+ Add fixture</button></div>';
+  h += '</div>';
+  return h;
+}
+
+function tabPoints(t) {
+  const table = computePointsTable(t);
+  if (!table.length) return '<div class="card"><div class="empty">No teams yet.</div></div>';
+  let h = '<div class="card"><h3>Points Table</h3><div class="tablewrap"><table><thead><tr>' +
+    '<th>#</th><th>Team</th><th class="num">P</th><th class="num">W</th><th class="num">L</th>' +
+    '<th class="num">T</th><th class="num">NR</th><th class="num">Pts</th><th class="num">NRR</th>' +
+    '</tr></thead><tbody>';
+  table.forEach((r, i) => {
+    h += '<tr><td>' + (i + 1) + '</td><td><b>' + esc(r.name) + '</b></td>' +
+      '<td class="num">' + r.P + '</td><td class="num">' + r.W + '</td><td class="num">' + r.L + '</td>' +
+      '<td class="num">' + r.T + '</td><td class="num">' + r.NR + '</td>' +
+      '<td class="num"><b>' + r.Pts + '</b></td>' +
+      '<td class="num" style="color:' + (r.NRR >= 0 ? '#7ee787' : '#ff7b72') + '">' +
+      (r.NRR >= 0 ? '+' : '') + r2(r.NRR) + '</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+  return h;
+}
+
+function tabStats(t) {
+  const s = computeStats(t);
+  if (!s.completed) {
+    return '<div class="card"><div class="empty">Statistics appear once at least one match is completed.</div></div>';
+  }
+  let h = '<div class="grid c2">';
+
+  h += '<div class="card"><h3>Most Runs</h3><div class="tablewrap"><table><thead><tr>' +
+    '<th>Player</th><th class="num">Inns</th><th class="num">Runs</th><th class="num">HS</th>' +
+    '<th class="num">Avg</th><th class="num">SR</th><th class="num">4s</th><th class="num">6s</th>' +
+    '</tr></thead><tbody>';
+  s.batting.slice(0, 15).forEach(b => {
+    h += '<tr><td>' + esc(playerName(b.id)) + '</td>' +
+      '<td class="num">' + b.innings + '</td>' +
+      '<td class="num"><b>' + b.runs + '</b></td>' +
+      '<td class="num">' + b.hs + (b.hsNo ? '*' : '') + '</td>' +
+      '<td class="num">' + r2(b.avg) + '</td>' +
+      '<td class="num">' + r2(b.sr) + '</td>' +
+      '<td class="num">' + b.fours + '</td><td class="num">' + b.sixes + '</td></tr>';
+  });
+  if (!s.batting.length) h += '<tr><td colspan="8" class="sr">No data</td></tr>';
+  h += '</tbody></table></div></div>';
+
+  h += '<div class="card"><h3>Most Wickets</h3><div class="tablewrap"><table><thead><tr>' +
+    '<th>Player</th><th class="num">Wkts</th><th class="num">Runs</th><th class="num">Overs</th>' +
+    '<th class="num">Maidens</th><th class="num">Econ</th><th class="num">Best</th>' +
+    '</tr></thead><tbody>';
+  s.bowling.slice(0, 15).forEach(b => {
+    h += '<tr><td>' + esc(playerName(b.id)) + '</td>' +
+      '<td class="num"><b>' + b.wickets + '</b></td>' +
+      '<td class="num">' + b.runs + '</td>' +
+      '<td class="num">' + oversStr(b.balls) + '</td>' +
+      '<td class="num">' + b.maidens + '</td>' +
+      '<td class="num">' + r2(b.econ) + '</td>' +
+      '<td class="num">' + (b.bestR === 9999 ? '—' : b.bestW + '/' + b.bestR) + '</td></tr>';
+  });
+  if (!s.bowling.length) h += '<tr><td colspan="7" class="sr">No data</td></tr>';
+  h += '</tbody></table></div></div>';
+
+  h += '</div>';
+  return h;
+}
+
+function tabTeams(t, editable) {
+  let h = '';
+  const S = resolveSettings(t, null);
+
+  if (editable) {
+    h += '<div class="card"><h3>Add team</h3>' +
+      '<form data-form="add-team" data-id="' + t.id + '" class="row">' +
+      '<input type="text" name="name" placeholder="Team name" style="max-width:280px" required>' +
+      '<button class="btn primary" type="submit">Add team</button>' +
+      '</form></div>';
+  }
+
+  if (!(t.teams || []).length) {
+    h += '<div class="card"><div class="empty">No teams yet.</div></div>';
+    return h;
+  }
+
+  (t.teams || []).forEach(tm => {
+    const players = playersOfTeam(t, tm.id);
+    h += '<div class="card"><div class="row between">' +
+      '<h3 style="margin:0">' + esc(tm.name) + ' <span class="sr">(' + players.length + '/' + S.squadSize + ')</span></h3>' +
+      (editable ? '<div class="row">' +
+        '<button class="btn sm" data-act="bulk-add" data-id="' + t.id + '" data-team="' + tm.id + '">Bulk add</button>' +
+        '<button class="btn sm danger" data-act="del-team" data-id="' + t.id + '" data-team="' + tm.id + '">Delete team</button>' +
+        '</div>' : '') +
+      '</div>';
+
+    if (editable) {
+      h += '<form data-form="add-player" data-id="' + t.id + '" data-team="' + tm.id + '" class="row" style="margin:10px 0">' +
+        '<input type="text" name="name" placeholder="Player name" style="max-width:220px" required>' +
+        '<select name="role" style="max-width:170px">' +
+        '<option>Batter</option><option>Bowler</option><option>All-rounder</option><option>Wicket-keeper</option>' +
+        '</select>' +
+        '<button class="btn" type="submit">Add player</button>' +
+        '</form>';
+    }
+
+    if (players.length) {
+      h += '<div class="tablewrap"><table><thead><tr><th>Player</th><th>Role</th><th></th></tr></thead><tbody>';
+      players.forEach(p => {
+        h += '<tr><td>' + esc(p.name) + '</td><td class="sr">' + esc(p.role) + '</td>' +
+          '<td>' + (editable ? '<button class="btn sm danger" data-act="del-player" data-id="' + t.id + '" data-player="' + p.id + '">Remove</button>' : '') + '</td></tr>';
+      });
+      h += '</tbody></table></div>';
+    } else {
+      h += '<div class="sr">No players yet.</div>';
+    }
+    h += '</div>';
+  });
+  return h;
+}
+
+function tabSettings(t, editable) {
+  const S = resolveSettings(t, null);
+  const rows = [
+    ['squadSize', 'Squad size', 'number'],
+    ['oversPerInnings', 'Overs per innings (blank = unlimited)', 'number'],
+    ['ballType', 'Ball type', 'select', ['white', 'red', 'pink']],
+    ['widePenalty', 'Wide penalty (runs)', 'number'],
+    ['noBallPenalty', 'No-ball penalty (runs)', 'number'],
+    ['freeHit', 'Free hit after no-ball', 'checkbox'],
+    ['fourValue', 'Boundary four value', 'number'],
+    ['sixValue', 'Boundary six value', 'number'],
+    ['maxOversMode', 'Max overs per bowler', 'select', ['auto', 'custom', 'off']],
+    ['maxOversCustom', 'Custom max overs', 'number'],
+    ['pointsWin', 'Points: win', 'number'],
+    ['pointsTie', 'Points: tie', 'number'],
+    ['pointsNR', 'Points: no result', 'number'],
+    ['bonusPoint', 'Bonus point enabled', 'checkbox']
+  ];
+
+  let h = '<div class="card"><h3>Effective settings</h3>' +
+    '<p class="sr">Settings inherit Global → Tournament → Match. The badge shows which level supplied the value.</p>' +
+    '<div class="tablewrap"><table><thead><tr><th>Setting</th><th>Value</th><th>Source</th><th></th></tr></thead><tbody>';
+
+  rows.forEach(([key, label, type, opts]) => {
+    const val = S[key];
+    const src = settingsSource(t, null, key);
+    let display;
+    if (type === 'checkbox') display = val ? 'On' : 'Off';
+    else if (val === null || val === undefined || val === '') display = '—';
+    else display = String(val);
+    h += '<tr><td>' + esc(label) + '</td>' +
+      '<td><b>' + esc(display) + '</b></td>' +
+      '<td><span class="pill">' + src + '</span></td>' +
+      '<td>' + (editable && src === 'tournament'
+        ? '<button class="btn sm" data-act="reset-setting" data-id="' + t.id + '" data-key="' + key + '">Reset</button>' : '') +
+      '</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+
+  if (editable) {
+    h += '<div class="card"><h3>Tournament overrides</h3>' +
+      '<form data-form="t-settings" data-id="' + t.id + '">' +
+      '<div class="grid c2">' +
+      '<label class="f"><span>Overs per innings (blank = inherit)</span><input type="number" name="oversPerInnings" min="1" max="200" value="' + (t.settings.oversPerInnings != null ? t.settings.oversPerInnings : '') + '"></label>' +
+      '<label class="f"><span>Ball type</span><select name="ballType"><option value="">(inherit)</option>' +
+      ['white', 'red', 'pink'].map(x => '<option value="' + x + '"' + (t.settings.ballType === x ? ' selected' : '') + '>' + x + '</option>').join('') +
+      '</select></label>' +
+      '<label class="f"><span>Squad size</span><input type="number" name="squadSize" min="2" max="30" value="' + (t.settings.squadSize != null ? t.settings.squadSize : '') + '"></label>' +
+      '<label class="f"><span>Max overs per bowler mode</span><select name="maxOversMode"><option value="">(inherit)</option>' +
+      ['auto', 'custom', 'off'].map(x => '<option value="' + x + '"' + (t.settings.maxOversMode === x ? ' selected' : '') + '>' + x + '</option>').join('') +
+      '</select></label>' +
+      '</div>' +
+      '<button class="btn primary" type="submit">Save overrides</button>' +
+      '</form></div>';
+  }
+  return h;
+}
+
+function tabAssignments(t) {
+  const manage = canManageAssignments(t);
+  let h = '<div class="card"><h3>Assigned to</h3>';
+
+  const rows = [{ userId: t.ownerId, role: 'owner' }].concat(t.assignments || []);
+  h += '<ul class="plain">';
+  rows.forEach(a => {
+    const u = DB.users.find(x => x.id === a.userId);
+    if (!u) return;
+    h += '<li><div><b>' + esc(u.username) + '</b> <span class="pill">' + esc(a.role) + '</span></div>' +
+      (manage && a.role !== 'owner'
+        ? '<button class="btn sm danger" data-act="unassign" data-id="' + t.id + '" data-user="' + a.userId + '">Remove</button>' : '') +
+      '</li>';
+  });
+  if (rows.length === 1) h += '<li class="sr">Only the owner is assigned.</li>';
+  h += '</ul>';
+
+  if (manage) {
+    h += '<hr><h4>Add assignee</h4>' +
+      '<form data-form="assign" data-id="' + t.id + '" class="row">' +
+      '<select name="userId" style="max-width:220px" required><option value="">Select user…</option>' +
+      DB.users.filter(u => u.active && u.id !== t.ownerId).map(u =>
+        '<option value="' + u.id + '">' + esc(u.username) + '</option>').join('') +
+      '</select>' +
+      '<select name="role" style="max-width:180px">' +
+      '<option value="co-organizer">Co-organizer</option>' +
+      '<option value="scorer">Scorer</option>' +
+      '<option value="viewer">Viewer</option>' +
+      '</select>' +
+      '<button class="btn" type="submit">Assign</button>' +
+      '</form>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* ---------- MATCH DETAIL ---------- */
+function viewMatch(app, id) {
+  const found = findMatch(id);
+  if (!found) { app.innerHTML = '<div class="empty">Match not found.</div>'; return; }
+  const { t, m } = found;
+  if (!canViewTournament(t)) { app.innerHTML = '<div class="empty">Not available.</div>'; return; }
+
+  const state = replayMatch(t, m);
+  const scorer = canScoreMatch(t, m);
+  const editable = canEditTournament(t);
+
+  let h = '<div class="row between" style="margin-bottom:4px">' +
+    '<div><a href="#/t/' + t.id + '" class="sr">← ' + esc(t.name) + '</a>' +
+    '<h1 style="margin:4px 0 0">' + esc(teamName(t, m.teamAId)) + ' vs ' + esc(teamName(t, m.teamBId)) + '</h1>' +
+    '<div class="sr">' + fmtDate(m.date) + (m.venue ? ' · ' + esc(m.venue) : '') +
+    ' · ' + (resolveSettings(t, m).oversPerInnings == null ? 'Unlimited' : resolveSettings(t, m).oversPerInnings + ' overs') + '</div></div>' +
+    '<div class="row">' + statusBadge(m.status === 'live' ? 'ongoing' : m.status === 'completed' ? 'completed' : 'draft') + '</div></div>';
+
+  h += '<div class="row" style="margin:12px 0">' +
+    '<button class="btn primary" data-act="pdf" data-id="' + m.id + '">⬇ Download PDF scorecard</button>' +
+    '<button class="btn" data-act="print">🖨 Print</button>' +
+    (scorer && m.status !== 'completed' ? '<a class="btn primary" href="#/score/' + m.id + '">' +
+      (m.status === 'live' ? 'Continue scoring' : 'Open scoring') + '</a>' : '') +
+    (editable && m.status === 'upcoming' ? '<button class="btn" data-act="edit-match" data-id="' + m.id + '">Edit match</button>' : '') +
+    '</div>';
+
+  if (m.updatedBy) {
+    h += '<div class="sr" style="margin-bottom:10px">Last updated by ' + esc(m.updatedBy) + ' at ' + fmtDateTime(m.updatedAt) + '</div>';
+  }
+
+  if (state.result) {
+    h += '<div class="card tight" style="border-color:#1d5729;background:#0f2016"><b style="color:#7ee787">' + esc(state.result.text) + '</b>';
+    const mom = computeManOfTheMatch(t, m, state);
+    if (mom && m.status === 'completed') h += '<div class="sr" style="margin-top:4px">Man of the Match: <b style="color:var(--gold)">' + esc(playerName(mom.id)) + '</b></div>';
+    h += '</div>';
+  } else if (m.status === 'live' && state.innings.length) {
+    h += '<div class="card tight" style="border-color:#7a2724;background:#1a0f0e"><b style="color:#ff7b72">● LIVE</b></div>';
+  }
+
+  h += scorecardHTML(t, m, state);
+
+  if (m.status === 'upcoming' && editable) {
+    h += setupFormHTML(t, m);
+  }
+
+  app.innerHTML = h;
+}
+
+function scorecardHTML(t, m, state) {
+  if (!state.innings.length) {
+    return '<div class="card"><div class="empty">Match not started yet.</div></div>';
+  }
+  let h = '';
+  state.innings.forEach(st => {
+    if (!st) return;
+    h += '<div class="card"><h3>' + esc(teamName(t, st.battingTeamId)) + ' — ' +
+      st.runs + '/' + st.wickets + ' <span class="sr">(' + oversStr(st.legalBalls) +
+      (st.maxBalls !== Infinity ? ' / ' + oversStr(st.maxBalls) : '') + ' ov)</span></h3>';
+
+    // batting
+    h += '<div class="tablewrap"><table><thead><tr>' +
+      '<th>Batter</th><th>Dismissal</th><th class="num">R</th><th class="num">B</th>' +
+      '<th class="num">4s</th><th class="num">6s</th><th class="num">SR</th></tr></thead><tbody>';
+    const batters = Object.values(st.batters).sort((a, b) => a.pos - b.pos);
+    batters.forEach(b => {
+      const faced = b.balls > 0 || b.runs > 0 || b.out || b.dismissal;
+      if (!faced && b.pos > 2) return;
+      const sr = b.balls ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0';
+      h += '<tr><td>' + esc(playerName(b.id)) + (b.id === st.striker && !st.ended ? ' *' : '') + '</td>' +
+        '<td class="sr">' + esc(b.dismissal || 'not out') + '</td>' +
+        '<td class="num"><b>' + b.runs + '</b></td><td class="num">' + b.balls + '</td>' +
+        '<td class="num">' + b.fours + '</td><td class="num">' + b.sixes + '</td>' +
+        '<td class="num">' + sr + '</td></tr>';
+    });
+    const ex = st.extras;
+    const exTotal = ex.wides + ex.noballs + ex.byes + ex.legbyes + ex.penalty;
+    h += '<tr><td colspan="2"><b>Extras</b> <span class="sr">(w ' + ex.wides + ', nb ' + ex.noballs +
+      ', b ' + ex.byes + ', lb ' + ex.legbyes + ')</span></td>' +
+      '<td class="num" colspan="5"><b>' + exTotal + '</b></td></tr>';
+    h += '<tr><td colspan="2"><b>Total</b> <span class="sr">' + st.wickets + ' wickets, ' +
+      oversStr(st.legalBalls) + ' overs</span></td>' +
+      '<td class="num" colspan="5"><b>' + st.runs + '</b></td></tr>';
+    h += '</tbody></table></div>';
+
+    if (st.fow.length) {
+      h += '<div class="sr" style="margin:8px 0"><b>FoW:</b> ' +
+        st.fow.map(f => f.wicket + '-' + f.runs + ' (' + esc(playerName(f.batterId)) + ', ' + f.over + ')').join(', ') + '</div>';
+    }
+
+    // bowling
+    h += '<div class="tablewrap" style="margin-top:10px"><table><thead><tr>' +
+      '<th>Bowler</th><th class="num">O</th><th class="num">M</th><th class="num">R</th>' +
+      '<th class="num">W</th><th class="num">Econ</th></tr></thead><tbody>';
+    Object.values(st.bowlers).forEach(bw => {
+      const econ = bw.balls ? (bw.runs / (bw.balls / 6)).toFixed(2) : '0.00';
+      h += '<tr><td>' + esc(playerName(bw.id)) + '</td><td class="num">' + oversStr(bw.balls) + '</td>' +
+        '<td class="num">' + bw.maidens + '</td><td class="num">' + bw.runs + '</td>' +
+        '<td class="num"><b>' + bw.wickets + '</b></td><td class="num">' + econ + '</td></tr>';
+    });
+    h += '</tbody></table></div></div>';
+  });
+  return h;
+}
+
+function setupFormHTML(t, m) {
+  const S = resolveSettings(t, m);
+  const ppt = S.playersPerTeam || S.squadSize;
+
+  let h = '<div class="card"><h3>Match setup</h3>';
+  if (!m.battingFirstId) {
+    h += '<p class="sr">Record the toss to unlock team setup.</p>' +
+      '<form data-form="toss" data-id="' + m.id + '">' +
+      '<div class="grid c2">' +
+      '<label class="f"><span>Toss winner</span><select name="winnerId" required>' +
+      '<option value="">Select…</option>' +
+      '<option value="' + m.teamAId + '">' + esc(teamName(t, m.teamAId)) + '</option>' +
+      '<option value="' + m.teamBId + '">' + esc(teamName(t, m.teamBId)) + '</option>' +
+      '</select></label>' +
+      '<label class="f"><span>Decision</span><select name="decision">' +
+      '<option value="bat">Bat first</option><option value="bowl">Bowl first</option>' +
+      '</select></label>' +
+      '</div>' +
+      '<button class="btn primary" type="submit">Save toss</button></form>';
+  } else {
+    h += '<p class="sr">' + esc(teamName(t, m.battingFirstId)) + ' bat first. Select ' + ppt + ' players per side and set the batting order.</p>';
+    [m.teamAId, m.teamBId].forEach(tid => {
+      const squad = playersOfTeam(t, tid);
+      const selected = ((m.setup.playingXI || {})[tid] || []).slice();
+      h += '<div class="card tight" style="background:var(--panel2)">' +
+        '<h4>' + esc(teamName(t, tid)) + ' <span class="sr">(select ' + ppt + ')</span></h4>';
+      if (!squad.length) {
+        h += '<div class="sr">No players. Add players in the Teams tab first.</div>';
+      } else {
+        h += '<div class="chips">';
+        squad.forEach(p => {
+          const on = selected.includes(p.id);
+          h += '<label class="chip" style="cursor:pointer">' +
+            '<input type="checkbox" data-act="pick-xi" data-id="' + m.id + '" data-team="' + tid +
+            '" data-player="' + p.id + '"' + (on ? ' checked' : '') + '> ' + esc(p.name) + '</label>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+
+    // order lists
+    [m.battingFirstId, m.battingFirstId === m.teamAId ? m.teamBId : m.teamAId].forEach(tid => {
+      const order = ((m.setup.battingOrder || {})[tid] || []);
+      if (!order.length) return;
+      h += '<div class="card tight" style="background:var(--panel2)"><h4>Batting order — ' + esc(teamName(t, tid)) + '</h4>' +
+        '<ul class="plain orderlist">';
+      order.forEach((pid, i) => {
+        h += '<li><span class="pos">' + (i + 1) + '</span><span class="grow">' + esc(playerName(pid)) + '</span>' +
+          '<span class="btns">' +
+          '<button class="btn sm" data-act="order-up" data-id="' + m.id + '" data-team="' + tid + '" data-idx="' + i + '">↑</button>' +
+          '<button class="btn sm" data-act="order-down" data-id="' + m.id + '" data-team="' + tid + '" data-idx="' + i + '">↓</button>' +
+          '</span></li>';
+      });
+      h += '</ul></div>';
+    });
+
+    const readyA = ((m.setup.playingXI || {})[m.teamAId] || []).length;
+    const readyB = ((m.setup.playingXI || {})[m.teamBId] || []).length;
+    const canStart = readyA === ppt && readyB === ppt &&
+      ((m.setup.battingOrder || {})[m.battingFirstId] || []).length >= 2;
+
+    h += '<div style="margin-top:12px">' +
+      '<button class="btn primary" data-act="start-match" data-id="' + m.id + '"' +
+      (canStart ? '' : ' disabled') + '>Start match</button>' +
+      (canStart ? '' : ' <span class="sr">Select exactly ' + ppt + ' players per team first.</span>') +
+      '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* ---------- SCORING VIEW ---------- */
+let armedExtra = null;
+
+function viewScoring(app, id) {
+  const found = findMatch(id);
+  if (!found) { app.innerHTML = '<div class="empty">Match not found.</div>'; return; }
+  const { t, m } = found;
+
+  if (!canScoreMatch(t, m)) {
+    app.innerHTML = '<div class="card"><div class="empty">You do not have scoring permission for this match.</div></div>';
+    return;
+  }
+
+  const S = resolveSettings(t, m);
+  const state = replayMatch(t, m);
+
+  if (m.status === 'completed') {
+    app.innerHTML = '<div class="card"><h2>Match completed</h2>' +
+      '<p class="sr">Undo and redo are locked once a match is completed. Use Reset score (admin) to re-score.</p>' +
+      (state.result ? '<p><b>' + esc(state.result.text) + '</b></p>' : '') +
+      '<a class="btn" href="#/m/' + m.id + '">View scorecard</a></div>';
+    return;
+  }
+
+  if (m.status === 'upcoming' || !m.battingFirstId) {
+    app.innerHTML = '<div class="card"><h2>Match not started</h2>' +
+      '<p class="sr">Complete the toss and team setup before scoring.</p>' +
+      '<a class="btn primary" href="#/m/' + m.id + '">Go to match setup</a></div>';
+    return;
+  }
+
+  const cur = state.innings[m.currentInnings];
+  if (!cur) { app.innerHTML = '<div class="card"><div class="empty">Innings not initialised.</div></div>'; return; }
+
+  /* ---- innings break handling ---- */
+  if (cur.ended && m.currentInnings === 0) {
+    const target = state.innings[0].runs + 1;
+    const secondId = m.battingFirstId === m.teamAId ? m.teamBId : m.teamAId;
+    const order = ((m.setup.battingOrder || {})[secondId] || []);
+    app.innerHTML =
+      '<div class="card"><h2>Innings break</h2>' +
+      '<p><b>' + esc(teamName(t, state.innings[0].battingTeamId)) + '</b> scored <b>' +
+      state.innings[0].runs + '/' + state.innings[0].wickets + '</b> (' +
+      oversStr(state.innings[0].legalBalls) + ' overs).</p>' +
+      '<p>' + esc(teamName(t, secondId)) + ' need <b>' + target + '</b> to win.</p>' +
+      (order.length < 2 ? '<div class="warnbox">Set the batting order for the chasing team on the match page first.</div>' : '') +
+      '<button class="btn primary" data-act="start-innings2" data-id="' + m.id + '"' +
+      (order.length >= 2 ? '' : ' disabled') + '>Start innings 2</button>' +
+      '<a class="btn" href="#/m/' + m.id + '" style="margin-left:8px">Match page</a>' +
+      '</div>';
+    return;
+  }
+
+  /* ---- bowler required? ---- */
+  const overComplete = cur.legalBalls > 0 && cur.legalBalls % 6 === 0;
+  const needBowler = !cur.ended && !m.currentBowlerId;
+
+  let html = '<div class="row between" style="margin-bottom:8px">' +
+    '<a href="#/m/' + m.id + '" class="sr">← scorecard</a>' +
+    '<span class="badge b-live">LIVE</span></div>';
+
+  html += '<div class="card tight">' +
+    '<div class="scorebox">' +
+    '<div><div class="scorebig">' + cur.runs + '/' + cur.wickets + '</div>' +
+    '<div class="scoremeta">' + oversStr(cur.legalBalls) + ' overs' +
+    (cur.maxBalls !== Infinity ? ' / ' + oversStr(cur.maxBalls) : '') + '</div></div>' +
+    '<div class="scoremeta">' +
+    'CRR <b>' + (cur.legalBalls ? (cur.runs / (cur.legalBalls / 6)).toFixed(2) : '0.00') + '</b>' +
+    (m.currentInnings === 1 && cur._target != null
+      ? '<br>Need <b>' + (cur._target - cur.runs) + '</b> from <b>' +
+        Math.max(0, cur.maxBalls - cur.legalBalls) + '</b> balls · RRR <b>' +
+        (cur.maxBalls === Infinity ? '—' : (((cur._target - cur.runs) / ((cur.maxBalls - cur.legalBalls) / 6)) || 0).toFixed(2)) + '</b>'
+      : '') +
+    '</div></div>';
+
+  const striker = cur.striker && cur.batters[cur.striker];
+  const nonStriker = cur.nonStriker && cur.batters[cur.nonStriker];
+  html += '<div class="row" style="margin-top:10px;font-size:.85rem;gap:20px">' +
+    '<div><span class="sr">Batting</span><br><b>' + esc(playerName(cur.striker)) + '</b> ' +
+    (striker ? striker.runs + ' (' + striker.balls + ')' : '') + ' <span class="sr">*</span></div>' +
+    '<div><span class="sr">Non-striker</span><br>' + esc(playerName(cur.nonStriker)) + ' ' +
+    (nonStriker ? nonStriker.runs + ' (' + nonStriker.balls + ')' : '') + '</div>' +
+    '</div>';
+
+  if (m.currentBowlerId && cur.bowlers[m.currentBowlerId]) {
+    const bw = cur.bowlers[m.currentBowlerId];
+    html += '<div class="sr" style="margin-top:6px">Bowler: <b style="color:var(--text)">' +
+      esc(playerName(m.currentBowlerId)) + '</b> ' + oversStr(bw.balls) + '-' + bw.maidens + '-' +
+      bw.runs + '-' + bw.wickets + '</div>';
+  }
+
+  if (cur.freeHitNext) html += '<div class="warnbox" style="margin-top:8px">FREE HIT</div>';
+  html += '</div>';
+
+  /* ---- bowler picker ---- */
+  if (needBowler) {
+    const bowlTeamId = cur.bowlingTeamId;
+    const xi = ((m.setup.playingXI || {})[bowlTeamId] || []);
+    const limit = maxOversPerBowler(S);
+    let opts = '';
+    xi.forEach(pid => {
+      const bw = cur.bowlers[pid] || { balls: 0 };
+      const oversBowled = Math.floor(bw.balls / 6);
+      let disabled = false, reason = '';
+      if (pid === cur.lastBowlerId && cur.legalBalls > 0) { disabled = true; reason = 'bowled last over'; }
+      else if (limit !== Infinity && oversBowled >= limit) { disabled = true; reason = 'max overs'; }
+      opts += '<option value="' + pid + '"' + (disabled ? ' disabled' : '') + '>' +
+        esc(playerName(pid)) + ' — ' + oversStr(bw.balls) + ' ov' +
+        (reason ? ' (' + reason + ')' : '') + '</option>';
+    });
+    html += '<div class="card"><h3>Select bowler for this over</h3>' +
+      '<div class="row"><select id="bowlerPick" style="max-width:320px">' + opts + '</select>' +
+      '<button class="btn primary" data-act="set-bowler" data-id="' + m.id + '">Confirm</button></div></div>';
+  }
+
+  /* ---- scoring pad ---- */
+  html += '<div class="card">';
+  html += '<div class="row between" style="margin-bottom:8px">' +
+    '<h3 style="margin:0">Scoring pad</h3>' +
+    '<span class="sr">Innings ' + (m.currentInnings + 1) + '</span></div>';
+
+  html += '<div class="padgrid">' +
+    [0, 1, 2, 3, 4, 6].map(n =>
+      '<button class="btn" data-act="ball" data-id="' + m.id + '" data-runs="' + n + '"' +
+      (needBowler ? ' disabled' : '') + '>' + n + '</button>').join('') +
+    '</div>';
+
+  html += '<div class="padgrid2">' +
+    '<button class="btn' + (armedExtra === 'wide' ? ' armed' : '') + '" data-act="arm" data-extra="wide"' +
+    (S.widePenalty === undefined ? ' disabled' : '') + '>WD</button>' +
+    '<button class="btn' + (armedExtra === 'noball' ? ' armed' : '') + '" data-act="arm" data-extra="noball">NB</button>' +
+    '<button class="btn' + (armedExtra === 'bye' ? ' armed' : '') + '" data-act="arm" data-extra="bye"' +
+    (S.extrasByes ? '' : ' disabled') + '>B</button>' +
+    '<button class="btn' + (armedExtra === 'legbye' ? ' armed' : '') + '" data-act="arm" data-extra="legbye"' +
+    (S.extrasLegByes ? '' : ' disabled') + '>LB</button>' +
+    '<button class="btn' + (armedExtra === 'overthrow' ? ' armed' : '') + '" data-act="arm" data-extra="overthrow"' +
+    (S.extrasOverthrows ? '' : ' disabled') + '>OT</button>' +
+    '</div>';
+
+  html += '<div class="padgrid3">' +
+    '<button class="btn danger" data-act="wicket" data-id="' + m.id + '"' +
+    (needBowler ? ' disabled' : '') + '>WICKET</button>' +
+    '<button class="btn" data-act="end-innings" data-id="' + m.id + '"' +
+    (needBowler ? ' disabled' : '') + '>End innings</button>' +
+    '</div>';
+
+  html += '<div class="padgrid3" style="margin-top:8px">' +
+    '<button class="btn" data-act="undo" data-id="' + m.id + '"' +
+    ((m.events || []).length ? '' : ' disabled') + '>↶ Undo (' + (m.events || []).length + ')</button>' +
+    '<button class="btn" data-act="redo" data-id="' + m.id + '"' +
+    ((m.redoStack || []).length ? '' : ' disabled') + '>↷ Redo (' + (m.redoStack || []).length + ')</button>' +
+    '</div>';
+
+  html += '</div>';
+
+  /* ---- last over ---- */
+  const lastEvents = (m.events || []).filter(e => e.i === m.currentInnings).slice(-8);
+  if (lastEvents.length) {
+    html += '<div class="card tight"><div class="sr" style="margin-bottom:6px">Recent deliveries</div><div class="over-row">';
+    lastEvents.forEach(e => {
+      let label = '', cls = 'ballpill';
+      if (e.wkt) { label = 'W'; cls += ' w'; }
+      else if (e.extra === 'wide') { label = 'wd'; cls += ' ex'; }
+      else if (e.extra === 'noball') { label = 'nb'; cls += ' ex'; }
+      else if (e.extra === 'bye') { label = e.extraRuns + 'b'; cls += ' ex'; }
+      else if (e.extra === 'legbye') { label = e.extraRuns + 'lb'; cls += ' ex'; }
+      else if (e.extra === 'overthrow') { label = e.extraRuns + 'ot'; cls += ' ex'; }
+      else { label = String(e.r); if (e.r === 4) cls += ' four'; if (e.r === 6) cls += ' six'; }
+      html += '<span class="' + cls + '">' + label + '</span>';
+    });
+    html += '</div></div>';
+  }
+
+  app.innerHTML = html;
+}
+
+/* ---------- ADMIN ---------- */
+function viewAdmin(app, tab) {
+  if (!isAdmin()) { app.innerHTML = '<div class="empty">Admin access required.</div>'; return; }
+
+  const tabs = [['users', 'Users'], ['settings', 'Global Settings'], ['log', 'Activity Log'], ['data', 'Data']];
+  let h = '<h1>Administration</h1><div class="tabs">' +
+    tabs.map(x => '<a href="#/admin/' + x[0] + '" class="' + (tab === x[0] ? 'active' : '') + '">' + x[1] + '</a>').join('') +
+    '</div>';
+
+  if (tab === 'users') h += adminUsers();
+  else if (tab === 'settings') h += adminSettings();
+  else if (tab === 'log') h += adminLog();
+  else h += adminData();
+
+  app.innerHTML = h;
+}
+
+function adminUsers() {
+  let h = '<div class="card"><h3>Create user</h3>' +
+    '<form data-form="create-user" class="row">' +
+    '<input type="text" name="username" placeholder="Username" style="max-width:200px" required>' +
+    '<input type="password" name="password" placeholder="Password" style="max-width:200px" required>' +
+    '<select name="role" style="max-width:150px"><option value="user">User</option><option value="admin">Admin</option></select>' +
+    '<button class="btn primary" type="submit">Create</button></form></div>';
+
+  h += '<div class="card"><h3>Users</h3><div class="tablewrap"><table><thead><tr>' +
+    '<th>Username</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>';
+  DB.users.forEach(u => {
+    h += '<tr><td>' + esc(u.username) + '</td>' +
+      '<td><span class="pill">' + esc(u.role) + '</span></td>' +
+      '<td>' + (u.active ? '<span class="badge b-done">active</span>' : '<span class="badge b-arch">inactive</span>') + '</td>' +
+      '<td class="row" style="gap:4px">' +
+      '<button class="btn sm" data-act="toggle-user" data-id="' + u.id + '">' + (u.active ? 'Deactivate' : 'Activate') + '</button>' +
+      '<button class="btn sm" data-act="reset-pw" data-id="' + u.id + '">Reset password</button>' +
+      '<button class="btn sm danger" data-act="del-user" data-id="' + u.id + '">Delete</button>' +
+      '</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+  return h;
+}
+
+function adminSettings() {
+  const g = DB.globalSettings;
+  let h = '<div class="card"><h3>Global settings</h3>' +
+    '<form data-form="global-settings"><div class="grid c2">' +
+    '<label class="f"><span>Squad size</span><input type="number" name="squadSize" min="2" max="30" value="' + g.squadSize + '"></label>' +
+    '<label class="f"><span>Overs per innings (blank = unlimited)</span><input type="number" name="oversPerInnings" min="1" max="200" value="' + (g.oversPerInnings == null ? '' : g.oversPerInnings) + '"></label>' +
+    '<label class="f"><span>Ball type</span><select name="ballType">' +
+    ['white', 'red', 'pink'].map(x => '<option' + (g.ballType === x ? ' selected' : '') + '>' + x + '</option>').join('') +
+    '</select></label>' +
+    '<label class="f"><span>Wide penalty</span><input type="number" name="widePenalty" min="0" max="5" value="' + g.widePenalty + '"></label>' +
+    '<label class="f"><span>No-ball penalty</span><input type="number" name="noBallPenalty" min="0" max="5" value="' + g.noBallPenalty + '"></label>' +
+    '<label class="f"><span>Four value</span><input type="number" name="fourValue" min="1" max="10" value="' + g.fourValue + '"></label>' +
+    '<label class="f"><span>Six value</span><input type="number" name="sixValue" min="1" max="12" value="' + g.sixValue + '"></label>' +
+    '<label class="f"><span>Max overs per bowler</span><select name="maxOversMode">' +
+    ['auto', 'custom', 'off'].map(x => '<option value="' + x + '"' + (g.maxOversMode === x ? ' selected' : '') + '>' + x + '</option>').join('') +
+    '</select></label>' +
+    '<label class="f"><span>Points: win</span><input type="number" name="pointsWin" min="0" max="10" value="' + g.pointsWin + '"></label>' +
+    '<label class="f"><span>Points: tie</span><input type="number" name="pointsTie" min="0" max="10" value="' + g.pointsTie + '"></label>' +
+    '<label class="f"><span>Points: no result</span><input type="number" name="pointsNR" min="0" max="10" value="' + g.pointsNR + '"></label>' +
+    '</div>' +
+    '<label class="chk" style="margin-bottom:12px"><input type="checkbox" name="freeHit"' + (g.freeHit ? ' checked' : '') + '> Free hit after no-ball</label> ' +
+    '<label class="chk" style="margin-bottom:12px"><input type="checkbox" name="bonusPoint"' + (g.bonusPoint ? ' checked' : '') + '> Bonus point</label>' +
+    '<label class="chk" style="margin-bottom:12px"><input type="checkbox" name="extrasByes"' + (g.extrasByes ? ' checked' : '') + '> Byes enabled</label> ' +
+    '<label class="chk" style="margin-bottom:12px"><input type="checkbox" name="extrasLegByes"' + (g.extrasLegByes ? ' checked' : '') + '> Leg-byes enabled</label> ' +
+    '<label class="chk" style="margin-bottom:12px"><input type="checkbox" name="extrasOverthrows"' + (g.extrasOverthrows ? ' checked' : '') + '> Overthrows enabled</label>' +
+    '<button class="btn primary" type="submit">Save global settings</button>' +
+    '</form></div>';
+  return h;
+}
+
+function adminLog() {
+  let h = '<div class="card"><h3>Activity log</h3>';
+  if (!DB.activityLog.length) return h + '<div class="empty">No activity yet.</div></div>';
+  h += '<div class="tablewrap"><table><thead><tr><th>When</th><th>User</th><th>Action</th><th>Detail</th></tr></thead><tbody>';
+  DB.activityLog.slice(0, 200).forEach(l => {
+    h += '<tr><td class="sr">' + fmtDateTime(l.at) + '</td><td>' + esc(l.username) + '</td>' +
+      '<td>' + esc(l.action) + '</td><td class="sr">' + esc(l.detail) + '</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+  return h;
+}
+
+function adminData() {
+  return '<div class="card"><h3>Backup &amp; restore</h3>' +
+    '<p class="sr">Export the full dataset as JSON for backup or device migration.</p>' +
+    '<div class="row">' +
+    '<button class="btn" data-act="export-json">⬇ Export JSON</button>' +
+    '<button class="btn" data-act="import-json">⬆ Import JSON</button>' +
+    '<input type="file" id="importFile" accept="application/json" style="display:none">' +
+    '</div></div>' +
+    '<div class="card"><h3 style="color:#ff7b72">Danger zone</h3>' +
+    '<p class="sr">Factory reset deletes all tournaments, matches and accounts (except it recreates the default admin).</p>' +
+    '<button class="btn danger" data-act="factory-reset">Factory reset</button></div>';
+}
+
+/* ---------- MY ACCOUNT ---------- */
+function viewMe(app) {
+  const u = currentUser();
+  if (!u) { app.innerHTML = '<div class="empty">Please log in.</div>'; return; }
+  let h = '<h1>My Account</h1>' +
+    '<div class="card"><h3>Profile</h3>' +
+    '<div class="kv"><span>Username</span><span>' + esc(u.username) + '</span></div>' +
+    '<div class="kv"><span>Role</span><span>' + esc(u.role) + '</span></div>' +
+    '</div>' +
+    '<div class="card"><h3>Change password</h3>' +
+    '<form data-form="change-pw">' +
+    '<label class="f"><span>Current password</span><input type="password" name="old" required></label>' +
+    '<label class="f"><span>New password</span><input type="password" name="new1" required minlength="4"></label>' +
+    '<label class="f"><span>Confirm new password</span><input type="password" name="new2" required minlength="4"></label>' +
+    '<button class="btn primary" type="submit">Update password</button></form></div>';
+  app.innerHTML = h;
+}
+
+/* =========================================================================
+   12. ACTION HANDLERS
+   ========================================================================= */
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  if (btn.tagName === 'INPUT') return; // checkbox handled separately
+  const act = btn.dataset.act;
+  const id = btn.dataset.id;
+
+  switch (act) {
+    case 'logout':
+      clearSession();
+      location.hash = '#/tournaments';
+      render();
+      break;
+
+    /* --- tournament --- */
+    case 'new-tournament': {
+      const r = await openModal('New Tournament',
+        '<label class="f"><span>Name</span><input type="text" name="name" required></label>' +
+        '<div class="grid c2">' +
+        '<label class="f"><span>Format</span><select name="format">' +
+        '<option>T20</option><option>ODI</option><option>Test</option><option>Custom</option></select></label>' +
+        '<label class="f"><span>Overs per innings</span><input type="number" name="overs" value="20" min="1" max="200"></label>' +
+        '</div>' +
+        '<div class="grid c2">' +
+        '<label class="f"><span>Ball type</span><select name="ballType"><option>white</option><option>red</option><option>pink</option></select></label>' +
+        '<label class="f"><span>Visibility</span><select name="visibility"><option value="public">Public</option><option value="private">Private</option></select></label>' +
+        '</div>' +
+        '<div class="grid c2">' +
+        '<label class="f"><span>Start date</span><input type="date" name="startDate"></label>' +
+        '<label class="f"><span>End date</span><input type="date" name="endDate"></label>' +
+        '</div>',
+        [{ label: 'Cancel', value: 'cancel' }, { label: 'Create', value: 'ok', cls: 'primary' }]);
+
+      if (r.action !== 'ok') break;
+      if (!r.data.name.trim()) { toast('Name required', 'err'); break; }
+      const u = currentUser();
+      const t = {
+        id: uid('t'),
+        name: r.data.name.trim(),
+        format: r.data.format,
+        overs: r.data.overs === '' ? null : Number(r.data.overs),
+        ballType: r.data.ballType,
+        visibility: r.data.visibility,
+        startDate: r.data.startDate || null,
+        endDate: r.data.endDate || null,
+        status: 'draft',
+        ownerId: u.id,
+        createdAt: nowISO(),
+        settings: {},
+        teams: [],
+        players: [],
+        matches: [],
+        assignments: []
+      };
+      DB.tournaments.push(t);
+      logActivity('tournament.create', t.name);
+      saveDB();
+      toast('Tournament created', 'ok');
+      location.hash = '#/t/' + t.id;
+      render();
+      break;
+    }
+
+    case 't-status': {
+      const t = getTournament(id);
+      const r = await openModal('Change status',
+        '<label class="f"><span>Status</span><select name="status">' +
+        ['draft', 'ongoing', 'completed', 'archived'].map(s =>
+          '<option value="' + s + '"' + (t.status === s ? ' selected' : '') + '>' + s + '</option>').join('') +
+        '</select></label>',
+        [{ label: 'Cancel', value: 'cancel' }, { label: 'Save', value: 'ok', cls: 'primary' }]);
+      if (r.action === 'ok') {
+        t.status = r.data.status;
+        logActivity('tournament.status', t.name + ' -> ' + t.status);
+        saveDB(); render();
+      }
+      break;
+    }
+
+    case 'delete-tournament': {
+      const t = getTournament(id);
+      const r = await openModal('Delete tournament',
+        '<p>This permanently deletes the tournament and all its matches. Type the exact name to confirm:</p>' +
+        '<p><b>' + esc(t.name) + '</b></p>' +
+        '<input type="text" name="confirm" placeholder="Type name">',
+        [{ label: 'Cancel', value: 'cancel' }, { label: 'Delete', value: 'ok', cls: 'danger' }]);
+      if (r.action === 'ok' && r.data.confirm === t.name) {
+        DB.tournaments = DB.tournaments.filter(x => x.id !== t.id);
+        logActivity('tournament.delete', t.name);
+        saveDB();
+        toast('Tournament deleted', 'ok');
+        location.hash = '#/tournaments';
+        render();
+      } else if (r.action === 'ok') {
+        toast('Name did not match', 'err');
+      }
+      break;
+    }
+
+    /* --- teams & players --- */
+    case 'del-team': {
+      const t = getTournament(id);
+      const teamId = btn.dataset.team;
+      if (!confirm('Delete this team and its players?')) break;
+      t.teams = t.teams.filter(x => x.id !== teamId);
+      t.players = t.players.filter(p => p.teamId !== teamId);
+      saveDB(); render();
+      break;
+    }
+
+    case 'del-player': {
+      const t = getTournament(id);
+      const pid = btn.dataset.player;
+      t.players = t.players.filter(p => p.id !== pid);
+      saveDB(); render();
+      break;
+    }
+
+    case 'bulk-add': {
+      const t = getTournament(id);
+      const teamId = btn.dataset.team;
+      const S = resolveSettings(t, null);
+      const r = await openModal('Bulk add players',
+        '<p class="sr">Names separated by commas and/or new lines. Role defaults to All-rounder.</p>' +
+        '<textarea name="names" placeholder="Tamim Iqbal, Shakib Al Hasan&#10;Mushfiqur Rahim"></textarea>',
+        [{ label: 'Cancel', value: 'cancel' }, { label: 'Add', value: 'ok', cls: 'primary' }]);
+      if (r.action !== 'ok') break;
+      const raw = r.data.names.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+      const existing = t.players.filter(p => p.teamId === teamId).map(p => p.name.toLowerCase());
+      const seen = new Set();
+      let added = 0, dup = 0, limited = 0;
+      const current = t.players.filter(p => p.teamId === teamId).length;
+      let count = current;
+      raw.forEach(name => {
+        const key = name.toLowerCase();
+        if (seen.has(key) || existing.includes(key)) { dup++; return; }
+        seen.add(key);
+        if (count >= S.squadSize) { limited++; return; }
+        t.players.push({ id: uid('p'), name, teamId, role: 'All-rounder' });
+        count++; added++;
+      });
+      logActivity('players.bulk', added + ' added to team');
+      saveDB();
+      toast('Added ' + added + (dup ? ', ' + dup + ' duplicate(s) skipped' : '') +
+        (limited ? ', ' + limited + ' over squad limit' : ''), added ? 'ok' : 'err');
+      render();
+      break;
+    }
+
+    /* --- fixtures --- */
+    case 'gen-roundrobin': {
+      const t = getTournament(id);
+      if (t.teams.length < 2) { toast('Need at least 2 teams', 'err'); break; }
+      const teams = t.teams.map(x => x.id);
+      // circle method
+      const list = teams.slice();
+      if (list.length % 2) list.push(null);
+      const n = list.length;
+      const rounds = n - 1;
+      const half = n / 2;
+      let created = 0;
+      for (let r = 0; r < rounds; r++) {
+        for (let i = 0; i < half; i++) {
+          const a = list[i], b = list[n - 1 - i];
+          if (a && b) {
+            t.matches.push(newMatch(t, a, b));
+            created++;
+          }
+        }
+        // rotate
+        list.splice(1, 0, list.pop());
+      }
+      logActivity('fixtures.roundrobin', created + ' matches');
+      saveDB();
+      toast(created + ' fixtures created', 'ok');
+      render();
+      break;
+    }
+
+    case 'gen-knockout': {
+      const t = getTournament(id);
+      if (t.teams.length < 2) { toast('Need at least 2 teams', 'err'); break; }
+      const ids = t.teams.map(x => x.id);
+      let created = 0;
+      if (ids.length >= 4) {
+        t.matches.push(newMatch(t, ids[0], ids[1]));
+        t.matches.push(newMatch(t, ids[2], ids[3]));
+        t.matches.push(newMatch(t, null, null));
+        created = 3;
+      } else {
+        t.matches.push(newMatch(t, ids[0], ids[1]));
+        created = 1;
+      }
+      logActivity('fixtures.knockout', created + ' matches');
+      saveDB();
+      toast(created + ' knockout fixtures created', 'ok');
+      render();
+      break;
+    }
+
+    case 'add-fixture': {
+      const t = getTournament(id);
+      const r = await openModal('Add fixture',
+        '<div class="grid c2">' +
+        '<label class="f"><span>Team A</span><select name="teamA">' +
+        '<option value="">TBD</option>' +
+        t.teams.map(x => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join('') + '</select></label>' +
+        '<label class="f"><span>Team B</span><select name="teamB">' +
+        '<option value="">TBD</option>' +
+        t.teams.map(x => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join('') + '</select></label>' +
+        '</div>' +
+        '<div class="grid c2">' +
+        '<label class="f"><span>Date</span><input type="date" name="date"></label>' +
+        '<label class="f"><span>Venue</span><input type="text" name="venue"></label>' +
+        '</div>',
+        [{ label: 'Cancel', value: 'cancel' }, { label: 'Add', value: 'ok', cls: 'primary' }]);
+      if (r.action !== 'ok') break;
+      const m = newMatch(t, r.data.teamA || null, r.data.teamB || null);
+      m.date = r.data.date || null;
+      m.venue = r.data.venue || '';
+      t.matches.push(m);
+      saveDB(); render();
+      break;
+    }
+
+    case 'edit-match': {
+      const f = findMatch(id);
+      const { t, m } = f;
+      const r = await openModal('Edit match',
+        '<div class="grid c2">' +
+        '<label class="f"><span>Team A</span><select name="teamA">' +
+        '<option value="">TBD</option>' +
+        t.teams.map(x => '<option value="' + x.id + '"' + (m.teamAId === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
+        '<label class="f"><span>Team B</span><select name="teamB">' +
+        '<option value="">TBD</option>' +
+        t.teams.map(x => '<option value="' + x.id + '"' + (m.teamBId === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
+        '</div>' +
+        '<div class="grid c2">' +
+        '<label class="f"><span>Date</span><input type="date" name="date" value="' + (m.date || '') + '"></label>' +
+        '<label class="f"><span>Venue</span><input type="text" name="venue" value="' + esc(m.venue || '') + '"></label>' +
+        '</div>' +
+        '<label class="f"><span>Overs override (blank = inherit)</span><input type="number" name="overs" min="1" max="200" value="' +
+        (m.settings.oversPerInnings != null ? m.settings.oversPerInnings : '') + '"></label>',
+        [{ label: 'Cancel', value: 'cancel' }, { label: 'Save', value: 'ok', cls: 'primary' }]);
+      if (r.action !== 'ok') break;
+      m.teamAId = r.data.teamA || null;
+      m.teamBId = r.data.teamB || null;
+      m.date = r.data.date || null;
+      m.venue = r.data.venue || '';
+      if (r.data.overs === '') delete m.settings.oversPerInnings;
+      else m.settings.oversPerInnings = Number(r.data.overs);
+      saveDB(); render();
+      break;
+    }
+
+    case 'delete-match': {
+      const f = findMatch(id);
+      if (!f) break;
+      if (!confirm('Delete this match?')) break;
+      f.t.matches = f.t.matches.filter(x => x.id !== id);
+      saveDB(); render();
+      break;
+    }
+
+    /* --- setup --- */
+    case 'start-match': {
+      const f = findMatch(id);
+      const { t, m } = f;
+      m.status = 'live';
+      m.currentInnings = 0;
+      m.currentBowlerId = null;
+      touchMatch(m);
+      logActivity('match.start', id);
+      saveDB();
+      location.hash = '#/score/' + m.id;
+      render();
+      break;
+    }
+
+    case 'order-up':
+    case 'order-down': {
+      const f = findMatch(id);
+      const { m } = f;
+      const teamId = btn.dataset.team;
+      const idx = Number(btn.dataset.idx);
+      const order = (m.setup.battingOrder || {})[teamId];
+      if (!order) break;
+      const swap = act === 'order-up' ? idx - 1 : idx + 1;
+      if (swap < 0 || swap >= order.length) break;
+      const tmp = order[idx]; order[idx] = order[swap]; order[swap] = tmp;
+      saveDB(); render();
+      break;
+    }
+
+    /* --- scoring --- */
+    case 'arm': {
+      const x = btn.dataset.extra;
+      armedExtra = armedExtra === x ? null : x;
+      render();
+      break;
+    }
+
+    case 'ball': {
+      const f = findMatch(id);
+      if (!f) break;
+      const { t, m } = f;
+      const cur = replayMatch(t, m).innings[m.currentInnings];
+      if (!cur || cur.ended) { toast('Innings ended', 'err'); break; }
+      if (!m.currentBowlerId) { toast('Select a bowler first', 'err'); break; }
+
+      const runs = Number(btn.dataset.runs);
+      const ev = { i: m.currentInnings, r: 0, extra: null, extraRuns: 0, wkt: null, p: m.currentBowlerId, t: nowISO() };
+      if (armedExtra === 'wide') { ev.extra = 'wide'; ev.extraRuns = runs; }
+      else if (armedExtra === 'noball') { ev.extra = 'noball'; ev.r = runs; }
+      else if (armedExtra === 'bye') { ev.extra = 'bye'; ev.extraRuns = runs; }
+      else if (armedExtra === 'legbye') { ev.extra = 'legbye'; ev.extraRuns = runs; }
+      else if (armedExtra === 'overthrow') { ev.extra = 'overthrow'; ev.extraRuns = runs; }
+      else { ev.r = runs; }
+
+      armedExtra = null;
+      commitBall(t, m, ev);
+      break;
+    }
+
+    case 'wicket': {
+      const f = findMatch(id);
+      if (!f) break;
+      const { t, m } = f;
+      const cur = replayMatch(t, m).innings[m.currentInnings];
+      if (!cur || cur.ended) break;
+      if (!m.currentBowlerId) { toast('Select a bowler first', 'err'); break; }
+
+      const xi = ((m.setup.playingXI || {})[cur.bowlingTeamId] || []);
+      const r = await openModal('Wicket',
+        '<label class="f"><span>Dismissal type</span><select name="type">' +
+        DISMISSAL_TYPES.map(d => '<option value="' + d.v + '">' + d.label + '</option>').join('') +
+        '</select></label>' +
+        '<label class="f"><span>Batter out</span><select name="outId">' +
+        '<option value="' + cur.striker + '">' + esc(playerName(cur.striker)) + ' (striker)</option>' +
+        (cur.nonStriker ? '<option value="' + cur.nonStriker + '">' + esc(playerName(cur.nonStriker)) + ' (non-striker)</option>' : '') +
+        '</select></label>' +
+        '<label class="f"><span>Fielder (optional)</span><select name="fielderId"><option value="">—</option>' +
+        xi.map(p => '<option value="' + p + '">' + esc(playerName(p)) + '</option>').join('') +
+        '</select></label>' +
+        '<label class="f"><span>Runs completed on this ball</span><input type="number" name="runs" value="0" min="0" max="6"></label>',
+        [{ label: 'Cancel', value: 'cancel' }, { label: 'Record wicket', value: 'ok', cls: 'danger' }]);
+      if (r.action !== 'ok') break;
+
+      const ev = {
+        i: m.currentInnings, r: Number(r.data.runs) || 0,
+        extra: null, extraRuns: 0,
+        wkt: { type: r.data.type, outId: r.data.outId, fielderId: r.data.fielderId || null },
+        p: m.currentBowlerId, t: nowISO()
+      };
+      commitBall(t, m, ev);
+      break;
+    }
+
+    case 'set-bowler': {
+      const f = findMatch(id);
+      const sel = $('#bowlerPick');
+      if (!sel || !sel.value) { toast('Choose a bowler', 'err'); break; }
+      f.m.currentBowlerId = sel.value;
+      touchMatch(f.m);
+      saveDB(); render();
+      break;
+    }
+
+    case 'start-innings2': {
+      const f = findMatch(id);
+      const { t, m } = f;
+      m.currentInnings = 1;
+      m.currentBowlerId = null;
+      m.redoStack = [];
+      touchMatch(m);
+      logActivity('match.innings2', id);
+      saveDB(); render();
+      break;
+    }
+
+    case 'end-innings': {
+      const f = findMatch(id);
+      const { t, m } = f;
+      const state = replayMatch(t, m);
+      const cur = state.innings[m.currentInnings];
+      if (!cur) break;
+      if (!confirm('End this innings now (declaration / shortened innings)?')) break;
+      cur.ended = true;
+      // force by pushing a synthetic marker: we instead record an explicit end flag
+      m.inningsEnded = m.inningsEnded || {};
+      m.inningsEnded[m.currentInnings] = true;
+      if (m.currentInnings === 1) {
+        m.status = 'completed';
+        m.completedAt = nowISO();
+      }
+      touchMatch(m);
+      saveDB(); render();
+      break;
+    }
+
+    case 'undo': {
+      const f = findMatch(id);
+      if (!f) break;
+      const { t, m } = f;
+      if (m.status === 'completed') { toast('Undo locked after completion', 'err'); break; }
+      if (!m.events.length) { toast('Nothing to undo', 'err'); break; }
+      m.redoStack.push(m.events.pop());
+      if (!m.events.length) {
+        m.status = 'upcoming';
+        m.currentInnings = 0;
+        m.currentBowlerId = null;
+      }
+      // recompute bowler / innings
+      afterChange(t, m);
+      touchMatch(m);
+      logActivity('match.undo', id);
+      saveDB(); render();
+      break;
+    }
+
+    case 'redo': {
+      const f = findMatch(id);
+      if (!f) break;
+      const { t, m } = f;
+      if (!m.redoStack.length) { toast('Nothing to redo', 'err'); break; }
+      m.events.push(m.redoStack.pop());
+      if (m.status === 'upcoming') m.status = 'live';
+      afterChange(t, m);
+      touchMatch(m);
+      logActivity('match.redo', id);
+      saveDB(); render();
+      break;
+    }
+
+    /* --- pdf / print --- */
+    case 'pdf': {
+      const f = findMatch(id);
+      if (!f) break;
+      downloadScorecardPDF(f.t, f.m);
+      break;
+    }
+    case 'print':
+      window.print();
+      break;
+
+    /* --- assignments --- */
+    case 'unassign': {
+      const t = getTournament(id);
+      const uid2 = btn.dataset.user;
+      t.assignments = t.assignments.filter(a => a.userId !== uid2);
+      saveDB(); render();
+      break;
+    }
+
+    case 'reset-setting': {
+      const t = getTournament(id);
+      delete t.settings[btn.dataset.key];
+      saveDB(); render();
+      break;
+    }
+
+    /* --- admin --- */
+    case 'toggle-user': {
+      const u = DB.users.find(x => x.id === id);
+      if (!u) break;
+      if (u.id === currentUser().id && u.active) { toast('Cannot deactivate yourself', 'err'); break; }
+      u.active = !u.active;
+      saveDB(); render();
+      break;
+    }
+    case 'reset-pw': {
+      const u = DB.users.find(x => x.id === id);
+      const r = await openModal('Reset password for ' + u.username,
+        '<label class="f"><span>New password</span><input type="password" name="pw" minlength="4" required></label>',
+        [{ label: 'Cancel', value: 'cancel' }, { label: 'Reset', value: 'ok', cls: 'primary' }]);
+      if (r.action === 'ok' && r.data.pw) {
+        u.passwordHash = hashPassword(r.data.pw);
+        logActivity('user.resetpw', u.username);
+        saveDB(); toast('Password reset', 'ok'); render();
+      }
+      break;
+    }
+    case 'del-user': {
+      const u = DB.users.find(x => x.id === id);
+      if (!u) break;
+      if (u.id === currentUser().id) { toast('Cannot delete yourself', 'err'); break; }
+      if (!confirm('Delete user ' + u.username + '?')) break;
+      DB.users = DB.users.filter(x => x.id !== id);
+      saveDB(); render();
+      break;
+    }
+    case 'export-json': {
+      const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cricket-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      toast('Backup exported', 'ok');
+      break;
+    }
+    case 'import-json': {
+      $('#importFile').click();
+      break;
+    }
+    case 'factory-reset': {
+      if (!confirm('Factory reset will delete ALL data. Continue?')) break;
+      if (!confirm('This cannot be undone. Really reset?')) break;
+      DB = seedDB();
+      saveDB();
+      clearSession();
+      toast('Factory reset complete', 'ok');
+      location.hash = '#/tournaments';
+      render();
+      break;
+    }
+  }
+});
+
+/* checkbox XI picker */
+document.addEventListener('change', e => {
+  const inp = e.target;
+  if (inp.dataset && inp.dataset.act === 'pick-xi') {
+    const f = findMatch(inp.dataset.id);
+    if (!f) return;
+    const { t, m } = f;
+    const teamId = inp.dataset.team;
+    const pid = inp.dataset.player;
+    const S = resolveSettings(t, m);
+    const ppt = S.playersPerTeam || S.squadSize;
+    m.setup.playingXI = m.setup.playingXI || {};
+    m.setup.battingOrder = m.setup.battingOrder || {};
+    let list = (m.setup.playingXI[teamId] || []).slice();
+    if (inp.checked) {
+      if (list.length >= ppt) { inp.checked = false; toast('Squad limit is ' + ppt, 'err'); return; }
+      if (!list.includes(pid)) list.push(pid);
+    } else {
+      list = list.filter(x => x !== pid);
+    }
+    m.setup.playingXI[teamId] = list;
+    // rebuild batting order preserving existing order
+    const prevOrder = m.setup.battingOrder[teamId] || [];
+    const newOrder = prevOrder.filter(x => list.includes(x));
+    list.forEach(x => { if (!newOrder.includes(x)) newOrder.push(x); });
+    m.setup.battingOrder[teamId] = newOrder;
+    saveDB();
+    render();
+  }
+});
+
+/* file import */
+document.addEventListener('change', e => {
+  if (e.target.id !== 'importFile') return;
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data.users || !data.tournaments) throw new Error('Invalid backup file');
+      DB = data;
+      saveDB();
+      toast('Import successful', 'ok');
+      render();
+    } catch (err) {
+      toast('Import failed: ' + err.message, 'err');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* =========================================================================
+   13. FORM SUBMISSIONS
+   ========================================================================= */
+document.addEventListener('submit', async e => {
+  const form = e.target.closest('[data-form]');
+  if (!form) return;
+  e.preventDefault();
+  const kind = form.dataset.form;
+  const id = form.dataset.id;
+  const teamId = form.dataset.team;
+  const fd = new FormData(form);
+
+  switch (kind) {
+    case 'login': {
+      const username = (fd.get('username') || '').trim();
+      const password = fd.get('password') || '';
+      const u = DB.users.find(x => x.username.toLowerCase() === username.toLowerCase());
+      if (!u || !u.active || u.passwordHash !== hashPassword(password)) {
+        toast('Invalid credentials', 'err');
+        return;
+      }
+      setSession(u);
+      toast('Welcome, ' + u.username, 'ok');
+      location.hash = '#/tournaments';
+      render();
+      break;
+    }
+
+    case 'add-team': {
+      const t = getTournament(id);
+      const name = (fd.get('name') || '').trim();
+      if (!name) return;
+      t.teams.push({ id: uid('tm'), name });
+      saveDB(); render();
+      break;
+    }
+
+    case 'add-player': {
+      const t = getTournament(id);
+      const name = (fd.get('name') || '').trim();
+      if (!name) return;
+      const S = resolveSettings(t, null);
+      const count = t.players.filter(p => p.teamId === teamId).length;
+      if (count >= S.squadSize) { toast('Squad limit reached (' + S.squadSize + ')', 'err'); return; }
+      if (t.players.some(p => p.teamId === teamId && p.name.toLowerCase() === name.toLowerCase())) {
+        toast('Player already in this team', 'err'); return;
+      }
+      t.players.push({ id: uid('p'), name, teamId, role: fd.get('role') || 'All-rounder' });
+      saveDB(); render();
+      break;
+    }
+
+    case 't-settings': {
+      const t = getTournament(id);
+      const setOrDelete = (key, val) => {
+        if (val === '' || val == null) delete t.settings[key];
+        else t.settings[key] = val;
+      };
+      setOrDelete('oversPerInnings', fd.get('oversPerInnings') === '' ? '' : Number(fd.get('oversPerInnings')));
+      setOrDelete('ballType', fd.get('ballType'));
+      setOrDelete('squadSize', fd.get('squadSize') === '' ? '' : Number(fd.get('squadSize')));
+      setOrDelete('maxOversMode', fd.get('maxOversMode'));
+      saveDB(); toast('Settings saved', 'ok'); render();
+      break;
+    }
+
+    case 'assign': {
+      const t = getTournament(id);
+      const userId = fd.get('userId');
+      const role = fd.get('role');
+      if (!userId) return;
+      if (t.assignments.some(a => a.userId === userId)) { toast('Already assigned', 'err'); return; }
+      t.assignments.push({ userId, role });
+      const u = DB.users.find(x => x.id === userId);
+      logActivity('assign', (u ? u.username : userId) + ' as ' + role);
+      saveDB(); render();
+      break;
+    }
+
+    case 'toss': {
+      const f = findMatch(id);
+      const { t, m } = f;
+      const winnerId = fd.get('winnerId');
+      const decision = fd.get('decision');
+      if (!winnerId) return;
+      m.toss = { winnerId, decision };
+      m.battingFirstId = decision === 'bat' ? winnerId : (winnerId === m.teamAId ? m.teamBId : m.teamAId);
+      // initialise XI/order storage
+      m.setup.playingXI = m.setup.playingXI || {};
+      m.setup.battingOrder = m.setup.battingOrder || {};
+      saveDB(); render();
+      break;
+    }
+
+    case 'change-pw': {
+      const u = currentUser();
+      const oldPw = fd.get('old'), n1 = fd.get('new1'), n2 = fd.get('new2');
+      if (u.passwordHash !== hashPassword(oldPw)) { toast('Current password incorrect', 'err'); return; }
+      if (n1 !== n2) { toast('New passwords do not match', 'err'); return; }
+      if (n1.length < 4) { toast('Password too short', 'err'); return; }
+      u.passwordHash = hashPassword(n1);
+      saveDB(); toast('Password updated', 'ok'); form.reset();
+      break;
+    }
+
+    case 'create-user': {
+      const username = (fd.get('username') || '').trim();
+      const password = fd.get('password') || '';
+      if (!username || !password) return;
+      if (DB.users.some(x => x.username.toLowerCase() === username.toLowerCase())) {
+        toast('Username taken', 'err'); return;
+      }
+      DB.users.push({
+        id: uid('u'), username, passwordHash: hashPassword(password),
+        role: fd.get('role') || 'user', active: true, createdAt: nowISO()
+      });
+      logActivity('user.create', username);
+      saveDB(); toast('User created', 'ok'); render();
+      break;
+    }
+
+    case 'global-settings': {
+      const g = DB.globalSettings;
+      const num = (k, d) => {
+        const v = fd.get(k);
+        g[k] = (v === '' || v == null) ? d : Number(v);
+      };
+      num('squadSize', 11);
+      const ov = fd.get('oversPerInnings');
+      g.oversPerInnings = (ov === '' || ov == null) ? null : Number(ov);
+      g.ballType = fd.get('ballType') || 'white';
+      num('widePenalty', 1);
+      num('noBallPenalty', 1);
+      num('fourValue', 4);
+      num('sixValue', 6);
+      g.maxOversMode = fd.get('maxOversMode') || 'auto';
+      num('pointsWin', 2);
+      num('pointsTie', 1);
+      num('pointsNR', 1);
+      g.freeHit = fd.get('freeHit') === 'on';
+      g.bonusPoint = fd.get('bonusPoint') === 'on';
+      g.extrasByes = fd.get('extrasByes') === 'on';
+      g.extrasLegByes = fd.get('extrasLegByes') === 'on';
+      g.extrasOverthrows = fd.get('extrasOverthrows') === 'on';
+      logActivity('settings.global', 'updated');
+      saveDB(); toast('Global settings saved', 'ok'); render();
+      break;
+    }
+  }
+});
+
+/* =========================================================================
+   14. MATCH HELPERS
+   ========================================================================= */
+function newMatch(t, teamAId, teamBId) {
+  return {
+    id: uid('m'),
+    teamAId: teamAId || null,
+    teamBId: teamBId || null,
+    venue: '',
+    date: null,
+    status: 'upcoming',
+    noResult: false,
+    scorers: [],
+    toss: null,
+    battingFirstId: null,
+    setup: { playingXI: {}, battingOrder: {} },
+    currentInnings: 0,
+    currentBowlerId: null,
+    events: [],
+    redoStack: [],
+    settings: {},
+    createdAt: nowISO(),
+    updatedBy: null,
+    updatedAt: null
+  };
+}
+
+function commitBall(t, m, ev) {
+  // multi-scorer conflict check (single-browser safety)
+  m.events.push(ev);
+  m.redoStack = [];
+  if (m.status === 'upcoming') m.status = 'live';
+  afterChange(t, m);
+  touchMatch(m);
+  logActivity('ball', m.id + ' #' + m.events.length);
+  saveDB();
+  render();
+}
+
+function afterChange(t, m) {
+  const state = replayMatch(t, m);
+  const cur = state.innings[m.currentInnings];
+
+  // clear bowler at over end
+  if (cur && !cur.ended && cur.legalBalls > 0 && cur.legalBalls % 6 === 0) {
+    m.currentBowlerId = null;
+  }
+
+  // match completion
+  if (state.innings.length > 1) {
+    const i2 = state.innings[1];
+    if (i2 && i2.ended && m.status !== 'completed') {
+      m.status = 'completed';
+      m.completedAt = nowISO();
+      m.currentBowlerId = null;
+    }
+  }
+
+  // explicit innings end flag (declaration)
+  if (m.inningsEnded && m.inningsEnded[m.currentInnings] && m.currentInnings === 1) {
+    m.status = 'completed';
+  }
+}
+
+/* =========================================================================
+   15. CROSS-TAB SYNC + BOOT
+   ========================================================================= */
+window.addEventListener('storage', e => {
+  if (e.key === DB_KEY) {
+    loadDB();
+    render();
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  window.scrollTo(0, 0);
+  render();
+});
+
+/* boot */
+loadDB();
+if (!location.hash) location.hash = '#/tournaments';
+render();
+
+/* expose a tiny API for debugging / tests */
+window.CricketApp = {
+  getDB: () => DB,
+  replayMatch, resolveSettings, computePointsTable, computeStats,
+  hashPassword, generateScorecardPDF
+};
+</script>
+</body>
+</html>
